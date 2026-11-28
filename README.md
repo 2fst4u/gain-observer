@@ -5,37 +5,45 @@
 A 3D visualiser for HF antenna radiation patterns, powered by
 NEC-2 compiled to WebAssembly.
 
-Pick an antenna, set your frequency, height and ground, and see the pattern it
-is predicted to radiate by the selected model — in 3D, with elevation and azimuth cuts, SWR across the band,
-and a comparison mode for putting two configurations side by side. The NEC-2
-engine runs entirely in your browser; nothing is uploaded, and there is nothing
-to install.
+Pick an antenna, set its frequency, height and ground, and see the radiation
+pattern NEC-2 predicts for it: in 3D, as elevation and azimuth cuts, and as SWR
+across the band. Comparison mode puts two configurations side by side. The
+engine runs entirely in your browser, so nothing is uploaded and there is
+nothing to install.
 
 ## Using it
 
-Open **[www.gain.observer](https://www.gain.observer/)**. That's it — it runs on
-phones, tablets and desktops, and works offline once loaded.
+Open [www.gain.observer](https://www.gain.observer/). It runs on phones,
+tablets and desktops, and works offline once loaded.
 
 Keyboard shortcuts:
 
-- **`t`** — toggle dark/light theme
-- **`u`** — toggle metric/imperial units
-- **`m`** — toggle between normal and comparison mode
+- `t`: dark/light theme
+- `u`: metric/imperial units
+- `m`: normal/comparison mode
 
 ## What it models
 
 Dipoles, inverted-V, sloping-V, inverted-L, vertical whips, folded dipoles,
-delta loops and terminated deltas, from 1.8–30 MHz, over real ground.
-`docs/antenna-spec.md` describes the geometry and physics of each in detail.
+delta loops (apex or corner fed), terminated deltas and 3-element wire Yagis,
+from 1.8 to 30 MHz, over free space, perfect ground or real soil. The Yagi
+shows a build sheet with every cut length and spacing.
+
+The feed system is part of the model: coax or ladder line with its loss, a
+common-mode choke, an impedance transformer, or a mast-base ATU feeding a
+separate coax run. Gain figures are realized gain after those losses and any
+mismatch. `docs/antenna-spec.md` describes the geometry and physics in detail.
 
 Results depend on thin-wire segmentation, a flat homogeneous ground model,
-and the specified feed system. The propagation view traces the antenna's rays
-through the International Reference Ionosphere's monthly median above your
-location, with solar activity from NOAA, to show where they land at your
-frequency and when they pass straight through, shaded by the median signal
-level for your transmitter power, including D-layer absorption. It does not
-yet account for noise, so it shows signal strength rather than whether a
-contact will work.
+and the feed system you specify.
+
+The propagation view traces the antenna's rays through the International
+Reference Ionosphere's monthly median above your location, using NOAA solar
+activity, and shows where they land at your frequency or whether they pass
+straight through. The map is shaded by median received signal level in
+S-units for your transmitter power, after D-layer absorption and ground
+reflection losses. Noise is not yet modelled, so it shows signal strength,
+not whether a contact will work.
 
 ## About the project
 
