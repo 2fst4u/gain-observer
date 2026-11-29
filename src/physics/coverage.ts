@@ -149,7 +149,9 @@ export function computeCoverage(
 ): CoverageMap | undefined {
   // First pass over the widest possible range finds the farthest cell that
   // will be drawn; the second recomputes at that radius for finer bins.
-  const wide = mapCoverage(pattern, fan, frequencyMHz, ground, maxHops, undefined, link);
+  // Both passes sample the same bearings, so their path samples are shared.
+  const paths: PathCache = new Map();
+  const wide = mapCoverage(pattern, fan, frequencyMHz, ground, maxHops, undefined, link, paths);
   if (!wide) return undefined;
   let lastBin = -1;
   for (let cell = 0; cell < wide.relativeDb.length; cell++) {
@@ -158,7 +160,7 @@ export function computeCoverage(
   }
   if (lastBin < 0) return wide;
   const radius = Math.min(wide.maxRangeKm, (lastBin + 1) * wide.binKm * 1.05);
-  return mapCoverage(pattern, fan, frequencyMHz, ground, maxHops, radius, link) ?? wide;
+  return mapCoverage(pattern, fan, frequencyMHz, ground, maxHops, radius, link, paths) ?? wide;
 }
 
 /** Point at a distance and compass bearing along a great circle. */
@@ -173,24 +175,47 @@ function destination(latDeg: number, lonDeg: number, bearingDeg: number, distanc
 const PATH_STEP_KM = 100;
 const FIELD_EVERY = 4; // field samples every 400 km, interpolated between
 
+/** Raw samples along one bearing, every 100 km from the station: solar
+ * zenith at every point, field-derived values at every FIELD_EVERY-th. */
+interface PathSamples {
+  readonly chi: number[];
+  readonly fL: number[];
+  readonly winter: number[];
+}
+
+/** Path samples by bearing, for one link. */
+type PathCache = Map<number, PathSamples>;
+
 /**
  * Absorption inputs sampled along one bearing: solar zenith, longitudinal
  * gyrofrequency at 100 km and the winter-anomaly factor, every 100 km.
+ * Samples already in `cache` (same link and bearing) are reused, since each
+ * one depends only on its distance along the path.
  */
-function samplePath(link: LinkInputs, bearingDeg: number, maxKm: number) {
+function samplePath(link: LinkInputs, bearingDeg: number, maxKm: number, cache?: PathCache) {
   const n = Math.ceil(maxKm / PATH_STEP_KM) + 1;
   const chi = new Float64Array(n), fL = new Float64Array(n), winter = new Float64Array(n);
   const date = link.date;
   const month = date.getUTCMonth() + 1;
   const decimal = decimalYear(date.getUTCFullYear(), month, date.getUTCDate());
-  const points = Array.from({ length: n }, (_, i) =>
-    destination(link.latitudeDeg, link.longitudeDeg, bearingDeg, i * PATH_STEP_KM));
-  for (let i = 0; i < n; i++) chi[i] = solarZenithAtDeg(date, points[i]!.lat, points[i]!.lon);
+  let raw = cache?.get(bearingDeg);
+  if (!raw) {
+    raw = { chi: [], fL: [], winter: [] };
+    cache?.set(bearingDeg, raw);
+  }
+  for (let i = raw.chi.length; i < n; i++) {
+    const p = destination(link.latitudeDeg, link.longitudeDeg, bearingDeg, i * PATH_STEP_KM);
+    raw.chi.push(solarZenithAtDeg(date, p.lat, p.lon));
+    if (i % FIELD_EVERY === 0) {
+      const field = geomagneticField(decimal, p.lon, p.lat, 100);
+      raw.fL.push(gyrofrequencyMHz(field.totalNt) * Math.abs(Math.sin(field.inclinationDeg * DEG)));
+      raw.winter.push(winterAnomalyFactor(month, dipoleLatitudeDeg(decimal, p.lat, p.lon)));
+    }
+  }
+  for (let i = 0; i < n; i++) chi[i] = raw.chi[i]!;
   for (let i = 0; i < n; i += FIELD_EVERY) {
-    const p = points[i]!;
-    const field = geomagneticField(decimal, p.lon, p.lat, 100);
-    fL[i] = gyrofrequencyMHz(field.totalNt) * Math.abs(Math.sin(field.inclinationDeg * DEG));
-    winter[i] = winterAnomalyFactor(month, dipoleLatitudeDeg(decimal, p.lat, p.lon));
+    fL[i] = raw.fL[i / FIELD_EVERY]!;
+    winter[i] = raw.winter[i / FIELD_EVERY]!;
   }
   for (let i = 0; i < n; i++) {
     if (i % FIELD_EVERY === 0) continue;
@@ -215,6 +240,7 @@ export function mapCoverage(
   maxHops: number,
   radiusKm?: number,
   link?: LinkInputs,
+  paths?: PathCache,
 ): CoverageMap | undefined {
   if (fan.length < 2 || pattern.phiSteps < 1) return undefined;
   const step = fan[1]!.elevationDeg - fan[0]!.elevationDeg;
@@ -223,16 +249,22 @@ export function mapCoverage(
 
   // Plot radius: the farthest landing of any ray within the floor of the
   // pattern's peak, after the last hop.
+  const rayGain = new Float64Array(sectors * fan.length);
   let peakGain = 0;
   for (let pi = 0; pi < sectors; pi++) {
-    for (const ray of fan) peakGain = Math.max(peakGain, gainAt(pattern, pi, ray.elevationDeg));
+    for (let k = 0; k < fan.length; k++) {
+      const gain = gainAt(pattern, pi, fan[k]!.elevationDeg);
+      rayGain[pi * fan.length + k] = gain;
+      peakGain = Math.max(peakGain, gain);
+    }
   }
   if (!(peakGain > 0)) return undefined;
   const significant = peakGain * 10 ** (COVERAGE_FLOOR_DB / 10);
   let farthest = 0;
   for (let pi = 0; pi < sectors; pi++) {
-    for (const ray of fan) {
-      if (ray.returns && gainAt(pattern, pi, ray.elevationDeg) >= significant) {
+    for (let k = 0; k < fan.length; k++) {
+      const ray = fan[k]!;
+      if (ray.returns && rayGain[pi * fan.length + k]! >= significant) {
         farthest = Math.max(farthest, ray.rangeKm! * maxHops);
       }
     }
@@ -244,16 +276,25 @@ export function mapCoverage(
   const power = new Float64Array(sectors * COVERAGE_BINS);
   const hopPower = new Float64Array(sectors * COVERAGE_BINS * maxHops);
 
+  // Ground reflection depends only on the band's elevation, not its bearing.
+  const reflectByBand = new Float64Array(Math.max(0, fan.length - 1));
+  for (let k = 0; k + 1 < fan.length; k++) {
+    const a = fan[k]!, b = fan[k + 1]!;
+    if (a.returns && b.returns) {
+      reflectByBand[k] = groundReflectionPower(ground, frequencyMHz, (a.elevationDeg + b.elevationDeg) / 2);
+    }
+  }
+
   const sunspots = link ? Math.max(0, link.sunspotNumber) : 0;
   for (let pi = 0; pi < sectors; pi++) {
-    const along = link ? samplePath(link, phiToBearingDeg(pi * pattern.dPhi), maxRangeKm) : undefined;
+    const along = link ? samplePath(link, phiToBearingDeg(pi * pattern.dPhi), maxRangeKm, paths) : undefined;
     for (let k = 0; k + 1 < fan.length; k++) {
       const a = fan[k]!, b = fan[k + 1]!;
       if (!a.returns || !b.returns) continue;
       const mid = (a.elevationDeg + b.elevationDeg) / 2;
       const radiated = gainAt(pattern, pi, mid) * Math.cos(mid * DEG) * step * DEG * widthRad / (4 * Math.PI);
       if (!(radiated > 0)) continue;
-      const reflect = groundReflectionPower(ground, frequencyMHz, mid);
+      const reflect = reflectByBand[k]!;
       const hopKm = (a.rangeKm! + b.rangeKm!) / 2;
       let carried = radiated;
       for (let n = 1; n <= maxHops; n++) {

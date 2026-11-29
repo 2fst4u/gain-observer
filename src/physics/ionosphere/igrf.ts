@@ -29,14 +29,22 @@ export function decimalYear(year: number, month: number, day: number): number {
 
 /** Coefficients at a date by linear interpolation between the bundled
  * epochs, extrapolating from the end segments (as scipy's interp1d does). */
-function coefficientsAt(dateDecimal: number): number[] {
+let cachedDate = NaN;
+let cachedCoefficients: readonly number[] = [];
+
+function coefficientsAt(dateDecimal: number): readonly number[] {
+  // Every field sample along a coverage map shares one date, so the
+  // 195-coefficient interpolation is done once per date, not per point.
+  if (dateDecimal === cachedDate) return cachedCoefficients;
   const { epochs, coeffs } = IGRF;
   let i = 0;
   while (i < epochs.length - 2 && dateDecimal > epochs[i + 1]!) i++;
   const t0 = epochs[i]!, t1 = epochs[i + 1]!;
   const f = (dateDecimal - t0) / (t1 - t0);
   const a = coeffs[i]!, b = coeffs[i + 1]!;
-  return a.map((value, k) => value + f * (b[k]! - value));
+  cachedCoefficients = a.map((value, k) => value + f * (b[k]! - value));
+  cachedDate = dateDecimal;
+  return cachedCoefficients;
 }
 
 /** Geodetic height and colatitude to geocentric radius and colatitude (WGS-84). */
@@ -57,6 +65,9 @@ function geodeticToGeocentric(heightKm: number, geodeticColatDeg: number) {
   return { radiusKm: rad, colatDeg: Math.acos(cthc) / DEG, sd, cd };
 }
 
+/** √i for the Legendre recurrences; independent of the angle. */
+const ROOTN = Array.from({ length: 2 * NMAX * NMAX + 1 }, (_, i) => Math.sqrt(i));
+
 /** Schmidt semi-normalised associated Legendre functions and their theta
  * derivatives, packed as in PyIRI: P[n][m] for m ≤ n, dP in P[m][n + 1]. */
 function legendre(thetaDeg: number): number[][] {
@@ -65,15 +76,14 @@ function legendre(thetaDeg: number): number[][] {
   const P = Array.from({ length: NMAX + 1 }, () => new Array<number>(NMAX + 2).fill(0));
   P[0]![0] = 1;
   P[1]![1] = sinth;
-  const rootn = Array.from({ length: 2 * NMAX * NMAX + 1 }, (_, i) => Math.sqrt(i));
   for (let m = 0; m < NMAX; m++) {
-    const tmp = rootn[m + m + 1]! * P[m]![m]!;
+    const tmp = ROOTN[m + m + 1]! * P[m]![m]!;
     P[m + 1]![m] = costh * tmp;
-    if (m > 0) P[m + 1]![m + 1] = sinth * tmp / rootn[m + m + 2]!;
+    if (m > 0) P[m + 1]![m + 1] = sinth * tmp / ROOTN[m + m + 2]!;
     for (let n = m + 2; n <= NMAX; n++) {
       const d = n * n - m * m;
       const e = n + n - 1;
-      P[n]![m] = (e * costh * P[n - 1]![m]! - rootn[d - e]! * P[n - 2]![m]!) / rootn[d]!;
+      P[n]![m] = (e * costh * P[n - 1]![m]! - ROOTN[d - e]! * P[n - 2]![m]!) / ROOTN[d]!;
     }
   }
   P[0]![2] = -P[1]![1]!;
