@@ -6,10 +6,7 @@ import {
   displayLengthUnit,
 } from '../../../physics/units';
 import { FOLDED_DIPOLE_MAX_APERTURE_M } from '../../../physics/constants';
-
-function calculateTfdZ0(aperture: number, radius: number): number {
-  return Math.round(120 * Math.acosh(aperture / (2 * radius)));
-}
+import { calculateTfdZ0 } from '../../../physics/transmissionLine';
 
 export function ApertureControl() {
   const { units, antennaType, foldedDipoleAperture, wireRadius, setFoldedDipoleAperture } = useAntennaStore(useShallow((s) => ({

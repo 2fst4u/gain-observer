@@ -13,6 +13,7 @@ import { useAntennaStore, type Orientation } from '../../store/antennaStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useMemo, memo, type ComponentProps } from 'react';
 import { useLiveFeedMetrics } from '../../hooks/useFeedMetrics';
+import { getCssVar } from '../../utils/themeColors';
 import { bearingToPhiDeg, normalizeDeg } from '../../physics/angles';
 import type { GainPattern, SimulationResult } from '../../physics/types';
 
@@ -106,11 +107,6 @@ function getElevationLabels(p: GainPattern): string[] {
 function normaliseForPolar(values: number[], maxDb: number, rangeDb: number): number[] {
   const min = maxDb - rangeDb;
   return values.map((v) => Math.max(0, v - min));
-}
-
-function getCssVar(name: string): string {
-  if (typeof window === 'undefined') return '';
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
 const RADAR_COLOR = 'rgba(79, 179, 255, 0.55)';

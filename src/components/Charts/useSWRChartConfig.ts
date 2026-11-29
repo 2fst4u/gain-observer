@@ -8,11 +8,7 @@ import {
   computeYMax,
   computeOptions,
 } from './swrChartUtils';
-
-function getCssVar(name: string): string {
-  if (typeof window === 'undefined') return '';
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
+import { getCssVar } from '../../utils/themeColors';
 
 function useChartTheme(theme: string) {
   const chartText = getCssVar('--chart-text') || '#aaa';

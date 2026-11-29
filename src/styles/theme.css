@@ -15,20 +15,13 @@
   --text-muted: #808b9b;
 
   --accent: #4fb3ff;
-  --accent-glow: rgba(79, 179, 255, 0.28);
   /* Text on an --accent background (active and primary buttons). White on
      this light blue is only ~2.3:1, so the dark theme uses dark text. */
   --on-accent: #0c0f14;
-  --accent-warm: #ffb347;
 
   --success: #3fc26b;
   --danger: #ff6b6b;
   --warning: #ffb347;
-
-  --wire-color: #e09a3f;
-  --feedpoint: #ff5a5a;
-  --ground-sea: #1d5980;
-  --ground-land: #3a2d20;
 
   --chart-grid: rgba(255, 255, 255, 0.08);
   --chart-text: #c6cdd6;
@@ -52,18 +45,11 @@
   --text-muted: #687187;
 
   --accent: #1f7bd6;
-  --accent-glow: rgba(31, 123, 214, 0.22);
   --on-accent: #ffffff;
-  --accent-warm: #e67e22;
 
   --success: #278d4a;
   --danger: #cc3333;
   --warning: #d97706;
-
-  --wire-color: #b87333;
-  --feedpoint: #d93030;
-  --ground-sea: #5ca6d6;
-  --ground-land: #ad9468;
 
   --chart-grid: rgba(0, 0, 0, 0.08);
   --chart-text: #3a4250;

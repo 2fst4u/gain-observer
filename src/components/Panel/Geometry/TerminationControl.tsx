@@ -2,10 +2,7 @@ import { NumericInput } from '../../UI/NumericInput';
 import { useAntennaStore, recommendedTerminatingResistor, type AntennaType } from '../../../store/antennaStore';
 import { useShallow } from 'zustand/react/shallow';
 import { FOLDED_DIPOLE_FEED_R_OHMS } from '../../../physics/constants';
-
-function calculateTfdZ0(aperture: number, radius: number): number {
-  return Math.round(120 * Math.acosh(aperture / (2 * radius)));
-}
+import { calculateTfdZ0 } from '../../../physics/transmissionLine';
 
 function getTerminationHint(antennaType: AntennaType, terminatingResistor: number, tfdZ0: number): string {
   if (terminatingResistor === 0) {
