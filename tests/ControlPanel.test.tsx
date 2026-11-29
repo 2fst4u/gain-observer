@@ -12,7 +12,7 @@ describe('ControlPanel', () => {
     render(<ControlPanel />);
 
     // Act
-    const heading = screen.getByRole('heading', { name: /HF GAIN VISUALIZER/i });
+    const heading = screen.getByRole('heading', { name: /HF GAIN VISUALISER/i });
     const footerLink = screen.getByRole('link', { name: /Source code on GitHub/i });
 
     // Assert

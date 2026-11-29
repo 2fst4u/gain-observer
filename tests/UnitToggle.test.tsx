@@ -14,7 +14,7 @@ describe('UnitToggle', () => {
 
   it('renders with metric as active by default', () => {
     render(<UnitToggle />);
-    const metricButton = screen.getByRole('button', { name: 'm (Meters)' });
+    const metricButton = screen.getByRole('button', { name: 'm (Metres)' });
     const imperialButton = screen.getByRole('button', { name: 'ft (Feet)' });
 
     expect(metricButton.className).toContain('active');
@@ -36,7 +36,7 @@ describe('UnitToggle', () => {
   it('toggles back to metric when clicked', () => {
     useAntennaStore.setState({ units: 'imperial' });
     render(<UnitToggle />);
-    const metricButton = screen.getByRole('button', { name: 'm (Meters)' });
+    const metricButton = screen.getByRole('button', { name: 'm (Metres)' });
 
     fireEvent.click(metricButton);
 
@@ -46,7 +46,7 @@ describe('UnitToggle', () => {
   it('reflects state changes', () => {
     useAntennaStore.setState({ units: 'imperial' });
     render(<UnitToggle />);
-    const metricButton = screen.getByRole('button', { name: 'm (Meters)' });
+    const metricButton = screen.getByRole('button', { name: 'm (Metres)' });
     const imperialButton = screen.getByRole('button', { name: 'ft (Feet)' });
 
     expect(imperialButton.className).toContain('active');

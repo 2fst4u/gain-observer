@@ -12,10 +12,13 @@
 
   --text: #e6ecf3;
   --text-dim: #a4afbe;
-  --text-muted: #6f7a8a;
+  --text-muted: #808b9b;
 
   --accent: #4fb3ff;
   --accent-glow: rgba(79, 179, 255, 0.28);
+  /* Text on an --accent background (active and primary buttons). White on
+     this light blue is only ~2.3:1, so the dark theme uses dark text. */
+  --on-accent: #0c0f14;
   --accent-warm: #ffb347;
 
   --success: #3fc26b;
@@ -46,10 +49,11 @@
 
   --text: #1a1f2a;
   --text-dim: #525a68;
-  --text-muted: #8089a0;
+  --text-muted: #687187;
 
   --accent: #1f7bd6;
   --accent-glow: rgba(31, 123, 214, 0.22);
+  --on-accent: #ffffff;
   --accent-warm: #e67e22;
 
   --success: #278d4a;
