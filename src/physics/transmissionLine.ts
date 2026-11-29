@@ -47,3 +47,8 @@ export function transmissionLineAdmittance(
     y22Imag: y11Imag,
   };
 }
+
+/** Characteristic impedance (Ω, rounded) of a two-wire line of `aperture` spacing and `radius` wire radius. */
+export function calculateTfdZ0(aperture: number, radius: number): number {
+  return Math.round(120 * Math.acosh(aperture / (2 * radius)));
+}

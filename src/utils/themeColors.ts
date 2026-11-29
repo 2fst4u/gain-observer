@@ -42,3 +42,9 @@ export const THEME_COLORS: Record<Theme, ThemeColors> = {
     },
   },
 };
+
+/** Read a CSS custom property from the document root; '' outside a browser. */
+export function getCssVar(name: string): string {
+  if (typeof window === 'undefined') return '';
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
