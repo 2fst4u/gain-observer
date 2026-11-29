@@ -130,7 +130,7 @@ a:focus-visible {
 
 button.primary {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
@@ -164,7 +164,7 @@ select optgroup {
 
 select option:checked {
   background-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 input[type='range'] {
@@ -172,12 +172,14 @@ input[type='range'] {
   accent-color: var(--accent);
 }
 
-label {
+/* Field labels stay in the case they are written in: uppercasing them
+   turned units and symbols into different ones (m into M, dB into DB,
+   σ into Σ, ½λ into ½Λ). */
+label,
+.field-label {
   display: block;
   color: var(--text-dim);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   margin-bottom: 4px;
 }
 
@@ -242,6 +244,10 @@ label {
 
 .badge {
   display: inline-block;
+  /* Badges carry values with units (MHz, ms); keep them out of the
+     uppercase section headings they sit in. */
+  text-transform: none;
+  letter-spacing: normal;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 11px;
@@ -263,7 +269,7 @@ label {
 
 .button-group button.active {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
@@ -322,6 +328,18 @@ label {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  button {
+    transition: none;
+  }
+
+  /* Slow the spinner rather than stop it, so it still reads as busy. */
+  .spinner {
+    animation-duration: 2.4s;
+  }
 }
 
 @media (max-width: 960px) {

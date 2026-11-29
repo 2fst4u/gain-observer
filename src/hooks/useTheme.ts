@@ -29,6 +29,12 @@ export function useTheme(): void {
   // Apply + persist.
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    // Keep the mobile browser's toolbar colour in step with the app theme;
+    // index.html only declares the dark one.
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    if (bg) {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
+    }
     try {
       if (theme === 'dark' || theme === 'light') {
         window.localStorage.setItem(STORAGE_KEY, theme);

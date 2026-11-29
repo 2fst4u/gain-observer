@@ -52,7 +52,7 @@ export function DisplayControl() {
     <section className="panel-section">
       {/* SEO: Use sequential heading tags (H2) to follow document outline initiated by H1 */}
       <h2>Display</h2>
-      <div id="colormap-label" className="stat-label">Colormap</div>
+      <div id="colormap-label" className="field-label">Colormap</div>
       <div className="button-group" role="group" aria-labelledby="colormap-label">
         {colormapButtons}
       </div>
@@ -67,12 +67,12 @@ export function DisplayControl() {
         onChange={(e) => setDbRange(parseInt(e.target.value, 10))}
       />
 
-      <label htmlFor="color-max" style={{ marginTop: 8 }}>Color max — {colorMaxDb} dBi</label>
+      <label htmlFor="color-max" style={{ marginTop: 8 }}>Colour max — {colorMaxDb} dBi</label>
       <input
         id="color-max"
         type="range" min={-20} max={30} step={1}
         value={colorMaxDb}
-        aria-label="Color max in dBi"
+        aria-label="Colour max in dBi"
         aria-valuetext={`${colorMaxDb} dBi`}
         onChange={(e) => setColorMaxDb(parseInt(e.target.value, 10))}
       />

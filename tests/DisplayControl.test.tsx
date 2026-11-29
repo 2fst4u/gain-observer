@@ -23,7 +23,7 @@ describe('DisplayControl', () => {
 
     // Range inputs
     const dynamicRangeInput = screen.getByLabelText(/Dynamic range/i);
-    const colorMaxInput = screen.getByLabelText(/Color max/i);
+    const colorMaxInput = screen.getByLabelText(/Colour max/i);
     const patternScaleInput = screen.getByLabelText(/Pattern scale/i);
 
     // Checkboxes

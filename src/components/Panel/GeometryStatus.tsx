@@ -18,7 +18,7 @@ function SlopingVStatus({ length, height, units, unit }: { length: number; heigh
       padding: '8px 10px',
       fontSize: 12,
       borderRadius: 4,
-      background: 'var(--bg-accent)',
+      background: 'var(--bg-raised)',
       border: '1px solid var(--border)',
     }}>
       <h3 id="geometry-heading" style={{ fontSize: 'inherit', margin: 0, fontWeight: 600, marginBottom: 4 }}>Geometry</h3>
@@ -67,11 +67,11 @@ function InvertedVStatus({ length, height, vAngle, units, unit }: { length: numb
         padding: '8px 10px',
         fontSize: 12,
         borderRadius: 4,
-        background: isClamped ? 'rgba(255, 107, 107, 0.1)' : 'var(--bg-accent)',
-        border: `1px solid ${isClamped ? '#ff6b6b' : 'var(--border)'}`,
+        background: isClamped ? 'color-mix(in srgb, var(--danger) 10%, transparent)' : 'var(--bg-raised)',
+        border: `1px solid ${isClamped ? 'var(--danger)' : 'var(--border)'}`,
       }}
     >
-      <h3 id="geometry-status-heading" style={{ fontSize: 'inherit', margin: 0, fontWeight: 600, marginBottom: 4, color: isClamped ? '#ff6b6b' : 'inherit' }}>
+      <h3 id="geometry-status-heading" style={{ fontSize: 'inherit', margin: 0, fontWeight: 600, marginBottom: 4, color: isClamped ? 'var(--danger)' : 'inherit' }}>
         {isClamped ? '⚠️ Geometry Clamped' : 'Geometry Status'}
       </h3>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 12px' }}>
@@ -79,7 +79,7 @@ function InvertedVStatus({ length, height, vAngle, units, unit }: { length: numb
         <span>{minOpeningDeg.toFixed(1)}°</span>
 
         <span style={{ color: 'var(--text-muted)' }}>Effective opening:</span>
-        <span style={{ color: isClamped ? '#ff6b6b' : 'inherit', fontWeight: isClamped ? 600 : 400 }}>
+        <span style={{ color: isClamped ? 'var(--danger)' : 'inherit', fontWeight: isClamped ? 600 : 400 }}>
           {effectiveOpeningDeg.toFixed(1)}°
         </span>
 

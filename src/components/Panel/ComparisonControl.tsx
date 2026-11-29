@@ -96,7 +96,7 @@ export function ComparisonControl() {
       {/* SEO: Use sequential heading tags (H2) to follow document outline initiated by H1 */}
       <h2>Comparison</h2>
       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-        Freeze the current antenna as the left-hand reference, then change the live controls to compare against it.
+        Freeze the current antenna as the reference, then change the live controls to compare against it.
       </div>
       <div className="button-group" role="group" aria-label="Comparison Actions" style={{ marginTop: 10 }}>
         <button

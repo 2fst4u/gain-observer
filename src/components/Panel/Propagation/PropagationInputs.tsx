@@ -237,7 +237,7 @@ function UtcHourInput() {
   return (
     <>
       <label htmlFor="utc-hour-input" style={{ marginTop: 10 }}>
-        UTC Hour
+        UTC hour
       </label>
       <div className="row">
         <input

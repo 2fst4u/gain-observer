@@ -13,9 +13,9 @@ export function UnitToggle() {
         className={units === 'metric' ? 'active' : ''}
         onClick={() => setUnits('metric')}
         aria-pressed={units === 'metric'}
-        title="Meters (U)"
+        title="Metres (U)"
         aria-keyshortcuts="u"
-        aria-label="m (Meters)"
+        aria-label="m (Metres)"
       >m</button>
       <button
         className={units === 'imperial' ? 'active' : ''}
