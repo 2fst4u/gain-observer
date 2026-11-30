@@ -52,12 +52,26 @@ export interface AbsorptionInputs {
   readonly winterFactor?: number;
 }
 
+/**
+ * The sun-dependent leading part of (5.19), 430 (1 + 0.0035 R) cos^0.75(χ),
+ * for a sun above the horizon (χ < 90°). Split out so a caller evaluating
+ * many hops can take it once per solar zenith; hopAbsorptionDb divides it by
+ * dRegionIncidenceCos and (f + fL)² in that order.
+ */
+export function solarAbsorptionFactor(sunspotNumber: number, solarZenithDeg: number): number {
+  const r = Math.max(0, sunspotNumber);
+  return 430 * (1 + 0.0035 * r) * Math.cos(solarZenithDeg * DEG) ** 0.75;
+}
+
+/** cos φD: cosine of the D-region angle of incidence for a ray's elevation. */
+export function dRegionIncidenceCos(elevationDeg: number): number {
+  return Math.cos(incidenceAtHeightDeg(elevationDeg, D_REGION_HEIGHT_KM) * DEG);
+}
+
 /** Absorption of one hop, dB (ordinary wave). Zero with the sun below the horizon. */
 export function hopAbsorptionDb(input: AbsorptionInputs): number {
   if (!(input.solarZenithDeg < 90)) return 0;
-  const cosChi = Math.cos(input.solarZenithDeg * DEG);
-  const phiD = incidenceAtHeightDeg(input.elevationDeg, D_REGION_HEIGHT_KM) * DEG;
   const effective = input.frequencyMHz + Math.max(0, input.longitudinalGyroMHz);
-  const r = Math.max(0, input.sunspotNumber);
-  return 430 * (1 + 0.0035 * r) * cosChi ** 0.75 / Math.cos(phiD) / effective ** 2 * (input.winterFactor ?? 1);
+  return solarAbsorptionFactor(input.sunspotNumber, input.solarZenithDeg) /
+    dRegionIncidenceCos(input.elevationDeg) / effective ** 2 * (input.winterFactor ?? 1);
 }
