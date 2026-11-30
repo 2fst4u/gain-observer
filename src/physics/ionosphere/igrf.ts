@@ -68,12 +68,20 @@ function geodeticToGeocentric(heightKm: number, geodeticColatDeg: number) {
 /** √i for the Legendre recurrences; independent of the angle. */
 const ROOTN = Array.from({ length: 2 * NMAX * NMAX + 1 }, (_, i) => Math.sqrt(i));
 
+/**
+ * Table legendre() fills. Every call writes the same slots, and the rest stay
+ * zero, so one table is reused instead of allocating 15 arrays per field
+ * sample; fieldNed reads it before the next call.
+ */
+const LEGENDRE_TABLE = Array.from({ length: NMAX + 1 }, () => new Array<number>(NMAX + 2).fill(0));
+
 /** Schmidt semi-normalised associated Legendre functions and their theta
- * derivatives, packed as in PyIRI: P[n][m] for m ≤ n, dP in P[m][n + 1]. */
-function legendre(thetaDeg: number): number[][] {
+ * derivatives, packed as in PyIRI: P[n][m] for m ≤ n, dP in P[m][n + 1].
+ * Returns a shared table that the next call overwrites. */
+function legendre(thetaDeg: number): readonly (readonly number[])[] {
   const costh = Math.cos(thetaDeg * DEG);
   const sinth = Math.sqrt(1 - costh * costh);
-  const P = Array.from({ length: NMAX + 1 }, () => new Array<number>(NMAX + 2).fill(0));
+  const P = LEGENDRE_TABLE;
   P[0]![0] = 1;
   P[1]![1] = sinth;
   for (let m = 0; m < NMAX; m++) {
@@ -100,6 +108,10 @@ function legendre(thetaDeg: number): number[][] {
   return P;
 }
 
+/** Scratch for fieldNed's per-order cos(m·φ) and sin(m·φ). */
+const COS_M = new Float64Array(NMAX + 1);
+const SIN_M = new Float64Array(NMAX + 1);
+
 /** North, east and down field components, nT, synthesised to degree 13. */
 function fieldNed(
   dateDecimal: number,
@@ -114,6 +126,13 @@ function fieldNed(
   const P = legendre(theta);
   const sinth = P[1]![1]!;
   const phi = longitudeDeg * DEG;
+  // cos(m·φ) and sin(m·φ) depend only on the order m, so take them once per
+  // order rather than once per (degree, order) term.
+  const cosM = COS_M, sinM = SIN_M;
+  for (let m = 1; m <= NMAX; m++) {
+    cosM[m] = Math.cos(m * phi);
+    sinM[m] = Math.sin(m * phi);
+  }
   let rN = radius ** -3;
   let br = 0, bt = 0, bp = 0;
   let num = 0;
@@ -122,7 +141,7 @@ function fieldNed(
     bt += -P[0]![n + 1]! * rN * coeffs[num]!;
     num += 1;
     for (let m = 1; m <= n; m++) {
-      const cos = Math.cos(m * phi), sin = Math.sin(m * phi);
+      const cos = cosM[m]!, sin = sinM[m]!;
       const g = coeffs[num]!, h = coeffs[num + 1]!;
       br += (n + 1) * P[n]![m]! * rN * (g * cos + h * sin);
       bt += -P[m]![n + 1]! * rN * (g * cos + h * sin);

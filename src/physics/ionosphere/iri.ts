@@ -136,12 +136,22 @@ export function subsolarPoint(jd: number): { lon: number; lat: number } {
   return { lon, lat: dec };
 }
 
+// The coverage map asks for the solar zenith at thousands of points for one
+// instant; the subsolar point depends only on the instant, so keep the last.
+let lastSunTime = NaN;
+let lastSun: { lon: number; lat: number } = { lon: 0, lat: 0 };
+
 /** Solar zenith at a location and UTC instant, degrees. */
 export function solarZenithAtDeg(date: Date, lat: number, lon: number): number {
-  const sun = subsolarPoint(julianDate(
-    date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(),
-    date.getUTCHours(), date.getUTCMinutes() + date.getUTCSeconds() / 60,
-  ));
+  const time = date.getTime();
+  if (time !== lastSunTime) {
+    lastSun = subsolarPoint(julianDate(
+      date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(),
+      date.getUTCHours(), date.getUTCMinutes() + date.getUTCSeconds() / 60,
+    ));
+    lastSunTime = time;
+  }
+  const sun = lastSun;
   const cosZ = Math.sin(sun.lat * DEG) * Math.sin(lat * DEG) +
     Math.cos(sun.lat * DEG) * Math.cos(lat * DEG) * Math.cos((sun.lon - lon) * DEG);
   return Math.acos(Math.max(-1, Math.min(1, cosZ))) / DEG;
