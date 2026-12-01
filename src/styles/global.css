@@ -354,9 +354,18 @@ label,
     border-top: 1px solid var(--border);
   }
 
+  /* Both panes share the viewport's height. A 220px minimum per pane
+     overflowed the 42–52dvh viewport on phones, clipping the live pane. */
   .scene-compare-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: repeat(2, minmax(220px, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Below the pane title rather than on top of it: centred at the top,
+     the overlay covered the title on narrow screens. */
+  .loading-overlay {
+    top: 64px;
+    white-space: nowrap;
   }
 }
 
@@ -369,6 +378,9 @@ label,
   display: flex;
   align-items: stretch;
   gap: 8px;
+  /* A <figure>: drop the browser's default 40px/1em margins, which pushed
+     the legend away from its corner. */
+  margin: 0;
   padding: 8px 10px;
   background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
   border: 1px solid var(--border);
@@ -392,4 +404,14 @@ label,
   width: 12px;
   border-radius: 2px;
   border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+/* A shorter legend tucked into the corner, so it clears the pane title
+   in the short stacked comparison panes and hides less of the pattern. */
+@media (max-width: 960px) {
+  .colormap-legend {
+    left: 10px;
+    bottom: 10px;
+    height: 88px;
+  }
 }
