@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "HF antenna gain visualizer — 3D radiation patterns, SWR, and comparison mode powered by NEC-2 (WebAssembly).",
+  "description": "HF antenna gain visualizer \u2014 3D radiation patterns, SWR, and comparison mode powered by NEC-2 (WebAssembly).",
   "license": "GPL-3.0-or-later",
   "scripts": {
     "dev": "vite",
@@ -48,5 +48,10 @@
     "vite-plugin-pwa": "^1.2.0",
     "vitest": "^4.1.5",
     "wrangler": "^4.156.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "^8.23.0"
+    }
   }
 }
