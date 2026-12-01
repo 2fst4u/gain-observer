@@ -46,7 +46,7 @@ export function OrientationControl() {
         />
       </div>
 
-      <div className="button-group" role="group" aria-label={isInvertedL ? "Horizontal section direction presets" : "Orientation presets"}>
+      <div className="button-group" style={{ marginTop: 8 }} role="group" aria-label={isInvertedL ? "Horizontal section direction presets" : "Orientation presets"}>
         {orientations.map((o) => (
           <button
             key={o}
