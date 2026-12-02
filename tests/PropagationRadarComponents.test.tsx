@@ -7,7 +7,7 @@ import {
   RadarLabels,
   RadarLegend,
 } from '../src/components/Charts/PropagationRadarComponents';
-import { SIGNAL_BANDS, sMeterLabel, STRENGTH_BANDS, strengthBand } from '../src/components/Charts/propagationRadarUtils';
+import { coverageScale, SIGNAL_BANDS, sMeterLabel, STRENGTH_BANDS } from '../src/components/Charts/propagationRadarUtils';
 import { COVERAGE_BINS } from '../src/physics/coverage';
 import type { PropagationPrediction } from '../src/physics/propagation';
 import {
@@ -302,7 +302,8 @@ describe('PropagationRadarComponents', () => {
     });
 
     it('bands relative strength from strongest to weakest', () => {
-      expect([0, -5.9, -6, -11, -17, -23, -29.9, -30, -31].map(strengthBand)).toEqual([0, 0, 0, 1, 2, 3, 4, 4, -1]);
+      const { band } = coverageScale({ relativeDb: new Float64Array(0) } as unknown as NonNullable<PropagationPrediction['coverage']>);
+      expect([0, -5.9, -6, -11, -17, -23, -29.9, -30, -31].map(band)).toEqual([0, 0, 0, 1, 2, 3, 4, 4, -1]);
     });
 
     it('shades absolute received power in S-meter bands', () => {

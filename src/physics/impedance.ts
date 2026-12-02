@@ -47,28 +47,6 @@ export function mismatchLossFactor(z: ImpedanceResult, z0: number = Z0_SYSTEM): 
   return 1 - gamma * gamma;
 }
 
-/**
- * Extra loss when a feedline runs into a mismatched load: the standing wave
- * raises current/voltage maxima along the line, so the cable dissipates more
- * than its matched loss. Standard closed form (Walt Maxwell / ARRL):
- *
- *   total(dB) = 10·log10[ (a² − |Γ|²) / (a·(1 − |Γ|²)) ],   a = 10^(ML/10)
- *
- * where ML is the matched-line loss (dB) of that section and |Γ| is the
- * reflection coefficient magnitude at the load against the *line's* Z₀.
- * Reduces to ML when |Γ| → 0. The argument MUST be the load-end reflection:
- * attenuation reduces |Γ| at the input, so the ends are not interchangeable.
- */
-export function feedlineLossUnderSwrDb(matchedLossDb: number, gammaMag: number): number {
-  if (matchedLossDb <= 0) return 0;
-  // ⚡ Bolt: Performance Optimization
-  // 10^(x/10) = exp(x * ln(10)/10) is significantly faster in V8 than Math.pow(10, ...)
-  const a = Math.exp((matchedLossDb / 10) * Math.LN10);
-  // Clamp just shy of total reflection so the (1 − |Γ|²) denominator is finite.
-  const g2 = Math.min(gammaMag * gammaMag, 0.999999);
-  return 10 * Math.log10((a * a - g2) / (a * (1 - g2)));
-}
-
 /** Loss of the most efficient finite-Q L-network match; Infinity if unmatchable. */
 export function atuLossDb(z: ImpedanceResult, componentQ: number, z0: number = Z0_SYSTEM): number {
   return matchLNetwork(z, componentQ, z0)?.lossDb ?? Infinity;

@@ -35,9 +35,9 @@ export const COVERAGE_BINS = 64;
 /** Cells weaker than this, relative to the strongest, are not drawn. */
 export const COVERAGE_FLOOR_DB = -30;
 /** S-meter reference: S9 is −73 dBm at the receiver input, 6 dB per S-unit. */
-export const S9_DBM = -73;
+const S9_DBM = -73;
 /** Absolute maps are drawn down to S1 (−121 dBm). */
-export const S1_DBM = S9_DBM - 8 * 6;
+const S1_DBM = S9_DBM - 8 * 6;
 /** Power fraction a linearly polarised antenna takes from a circular wave. */
 const POLARISATION_FACTOR = 0.5;
 
@@ -53,11 +53,6 @@ export interface LinkInputs {
   readonly longitudeDeg: number;
   /** 12-month smoothed sunspot number. */
   readonly sunspotNumber: number;
-}
-
-/** S-units (S1–S9, then dB over S9 as S9 + n/6) of a received power. */
-export function sUnits(dbm: number): number {
-  return 9 + (dbm - S9_DBM) / 6;
 }
 
 export interface GroundConstants {

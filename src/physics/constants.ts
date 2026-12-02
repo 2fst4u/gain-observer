@@ -99,7 +99,7 @@ const REFERENCE_LENGTH_STRATEGIES: Record<AntennaType, (lambda: number, endEffec
  * from the driven element (≈ 0.414× the driven length), feedpoint ≈ 40 Ω,
  * front/back ≈ 19 dB.
  */
-export const YAGI_DRIVEN_WL = 0.4834;
+const YAGI_DRIVEN_WL = 0.4834;
 export const YAGI_REFLECTOR_RATIO = 1.05;
 export const YAGI_DIRECTOR_RATIO = 0.96;
 export const YAGI_SPACING_RATIO = 0.2 / YAGI_DRIVEN_WL;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COVERAGE_BINS, COVERAGE_FLOOR_DB, computeCoverage, groundReflectionPower, mapCoverage, sUnits } from '../src/physics/coverage';
+import { COVERAGE_BINS, COVERAGE_FLOOR_DB, computeCoverage, groundReflectionPower, mapCoverage } from '../src/physics/coverage';
 import { sampleProfile, traceFan } from '../src/physics/ionosphere/raytrace';
 import type { GainPattern } from '../src/physics/types';
 
@@ -143,11 +143,5 @@ describe('absolute received power', () => {
       if (!Number.isFinite(dark[cell]!)) continue;
       expect(day[cell]!).toBeLessThan(dark[cell]! - 1);
     }
-  });
-
-  it('reads S-units with S9 at −73 dBm and 6 dB per unit', () => {
-    expect(sUnits(-73)).toBe(9);
-    expect(sUnits(-121)).toBe(1);
-    expect(sUnits(-61)).toBe(11);
   });
 });

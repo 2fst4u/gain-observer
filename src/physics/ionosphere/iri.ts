@@ -64,7 +64,7 @@ export interface LayerParameters {
 
 // ---- solar index conversions (sunspot series version 2) ----
 
-export function r12ToF107(r12: number): number {
+function r12ToF107(r12: number): number {
   return 63.75 + 0.728 * r12 + 8.9e-4 * r12 ** 2;
 }
 
@@ -73,11 +73,11 @@ export function f107ToR12(f107: number): number {
   return (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
 }
 
-export function r12ToIg12(r12: number): number {
+function r12ToIg12(r12: number): number {
   return -11.5634 + 1.5332 * r12 - 0.0031 * r12 ** 2;
 }
 
-export function ig12ToR12(ig12: number): number {
+function ig12ToR12(ig12: number): number {
   const a = -0.0031, b = 1.5332, c = -11.5634 - ig12;
   return (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
 }
@@ -93,11 +93,11 @@ function fexp(x: number): number {
 }
 
 /** Electron density, m⁻³, of a plasma frequency in MHz. */
-export function freqToDensity(freqMHz: number): number {
+function freqToDensity(freqMHz: number): number {
   return 1.24e10 * freqMHz ** 2;
 }
 
-export function densityToFreq(density: number): number {
+function densityToFreq(density: number): number {
   return Math.sqrt(density / 1.24e10);
 }
 
@@ -117,7 +117,7 @@ function mod(a: number, n: number): number {
 }
 
 /** Subsolar longitude and latitude, degrees. */
-export function subsolarPoint(jd: number): { lon: number; lat: number } {
+function subsolarPoint(jd: number): { lon: number; lat: number } {
   const t = (jd - 2451545) / 36525;
   const lms = mod(280.46 + 36000.771 * t, 360);
   const anom = mod(357.527723 + 35999.05034 * t, 360);
@@ -159,7 +159,7 @@ export function solarZenithAtDeg(date: Date, lat: number, lon: number): number {
 
 /** Solar zenith at a location on the 15th of a month at a UT hour, as PyIRI
  * evaluates it for the monthly-median E and F1 layers. */
-export function midMonthSolarZenithDeg(year: number, month: number, utHour: number, lon: number, lat: number): number {
+function midMonthSolarZenithDeg(year: number, month: number, utHour: number, lon: number, lat: number): number {
   const hour = Math.trunc(utHour);
   const minute = Math.trunc((utHour - hour) * 60);
   const sun = subsolarPoint(julianDate(year, month, 15, hour, minute));
