@@ -47,7 +47,7 @@ const curveCache = new WeakMap<readonly SweepPoint[], { key: string; curve: SwrC
  * retuned independently, so there is no continuous circuit to interpolate and
  * only the solved points are returned.
  */
-export function swrCurve(points: readonly SweepPoint[], config: SweepDisplayConfig): SwrCurvePoint[] {
+function swrCurve(points: readonly SweepPoint[], config: SweepDisplayConfig): SwrCurvePoint[] {
   const key = `${config.atuEnabled ? 1 : 0}:${config.transformerInDisplay ? config.transformerRatio : 1}`;
   const cached = curveCache.get(points);
   if (cached && cached.key === key) return cached.curve;

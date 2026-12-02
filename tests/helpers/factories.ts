@@ -33,7 +33,7 @@ export function makeGainPattern(overrides: Partial<GainPattern> = {}): GainPatte
   };
 }
 
-export function makePowerBudget(overrides: Partial<PowerBudget> = {}): PowerBudget {
+function makePowerBudget(overrides: Partial<PowerBudget> = {}): PowerBudget {
   return {
     inputW: 100,
     radiatedW: 90,
@@ -55,7 +55,7 @@ export function makeTerminationDiagnostics(
   };
 }
 
-export function makeImpedance(overrides: Partial<ImpedanceResult> = {}): ImpedanceResult {
+function makeImpedance(overrides: Partial<ImpedanceResult> = {}): ImpedanceResult {
   return { R: 50, X: 0, ...overrides };
 }
 

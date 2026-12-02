@@ -4,7 +4,7 @@ import type { UnitSystem } from "../../physics/units";
 import { HALF_POWER_DB } from "../../physics/propagation";
 
 export const KM_PER_MILE = 1.609344;
-export const DEG_TO_RAD = Math.PI / 180;
+const DEG_TO_RAD = Math.PI / 180;
 
 export function formatDistance(km: number, units: UnitSystem): string {
   if (units === "imperial") {
@@ -20,7 +20,7 @@ type AzimuthalHop = NonNullable<PropagationPrediction["azimuthalHops"]>[number];
  * Outline style per hop count: neutral, so colour is reserved for the
  * strength shading, and progressively fainter for later hops.
  */
-export const HOP_STYLES: readonly { stroke: string; opacity: number; width: number }[] = [
+const HOP_STYLES: readonly { stroke: string; opacity: number; width: number }[] = [
   { stroke: "var(--text)", opacity: 0.85, width: 1.5 },
   { stroke: "var(--text)", opacity: 0.6, width: 1.25 },
   { stroke: "var(--text)", opacity: 0.4, width: 1 },
@@ -34,11 +34,6 @@ export const STRENGTH_BANDS: readonly { minDb: number; fill: string; opacity: nu
   { minDb: -24, fill: "var(--danger)", opacity: 0.5, label: "18–24" },
   { minDb: -30, fill: "var(--danger)", opacity: 0.22, label: "24–30 dB down" },
 ];
-
-/** Index into STRENGTH_BANDS, or -1 below the weakest band. */
-export function strengthBand(relativeDb: number): number {
-  return STRENGTH_BANDS.findIndex((band) => relativeDb >= band.minDb);
-}
 
 /**
  * Shading bands for received power, dBm, on the S-meter scale (S9 = −73 dBm,
@@ -105,7 +100,7 @@ export function hasHalfPowerBeam(az: readonly AzimuthalHop[]): boolean {
  * whichever single ray is a fraction of a dB stronger. A bearing with no
  * half-power ray sits at the centre. Without that data, the peak ray is used.
  */
-export function beamRangeKm(
+function beamRangeKm(
   point: AzimuthalHop,
   ringN: number,
   useBeam: boolean,
@@ -169,7 +164,7 @@ export function calculateMaxRangeKm(prediction: PropagationPrediction): number {
 }
 
 /** Smallest range the plot's rim represents. */
-export const MIN_PLOT_RANGE_KM = 200;
+const MIN_PLOT_RANGE_KM = 200;
 
 /** True when no plotted ray returns at all at this frequency. */
 export function nothingReturns(prediction: PropagationPrediction): boolean {
