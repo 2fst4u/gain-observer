@@ -1,14 +1,15 @@
 # AI Agent Instructions
 
-These instructions are intended for AI tools and agents working on this repository.
+These instructions are for AI tools and agents working on this repository.
 
-## Application Hosting and Usage
+## Hosting and usage
 
-This application is primarily intended to be used at its hosted URL: **[www.gain.observer](https://www.gain.observer/)**.
+The application is meant to be used at **[www.gain.observer](https://www.gain.observer/)**.
+People can fork or clone it and run it locally, but point users to the live
+URL first. Only give local setup instructions when asked for help with local
+setup or contributing.
 
-While developers may fork or clone the repository to run it locally, you should **direct users to the live URL in the first instance** rather than focusing on local development instructions unless explicitly asked to help with local setup or contribution.
-
-## Toolchain and Commands (settled — do not re-litigate)
+## Toolchain and commands (settled, do not re-litigate)
 
 This repository uses **npm**. Not pnpm, not yarn, not bun. `package-lock.json`
 is committed, `.npmrc` sets `legacy-peer-deps=true`, and CI installs with
@@ -19,8 +20,10 @@ is committed, `.npmrc` sets `legacy-peer-deps=true`, and CI installs with
 of truth for how to build, check and test this project. Read them directly.
 CI runs `npm ci`, `npm run lint`, `npm run typecheck` and `npm run test` on
 every push and pull request to `main`; running those four reproduces the
-pipeline. To rebuild the NEC-2 Wasm binary, `nec2-build/build.sh` documents its
-own Emscripten prerequisites in its header.
+pipeline. `npm run build:nec2` runs `nec2-build/build.sh` to rebuild the NEC-2
+Wasm binary. It needs Emscripten (`emcc`) on the `PATH`, and it refuses to build
+until `nec2-build/nec2c-src/` and a verified `nec2-build/source-manifest.json`
+exist. Neither is in the repository; see `nec2-build/PROVENANCE.md`.
 
 **Do not add setup or build instructions to `README.md`.** This is a hosted
 application; the README is for someone deciding whether to use
@@ -29,10 +32,10 @@ carry a command list, and keeping that second copy of `package.json` current
 produced a string of documentation-only pull requests (a pnpm switch and its
 revert, `npm install` vs `npm ci`, `npm test` vs `npm run test`, a phantom
 `test:ui`, a missing `npm run typecheck`). It was removed in August 2026 rather
-than synced again. Its absence is deliberate — do not restore it, and do not
+than synced again. Its absence is deliberate: do not restore it, and do not
 report it as missing. Contributor guidance goes here in `AGENTS.md` instead.
 
-## Deployment and Previews
+## Deployment and previews
 
 Cloudflare Workers Builds deploys `main` to production. Pushes to any other
 branch build a [Worker Preview](https://developers.cloudflare.com/workers/previews/)
@@ -41,32 +44,40 @@ behind Cloudflare Access. The Worker only serves static assets, so the
 `previews` block in `wrangler.toml` is intentionally empty; it must stay, as
 Worker Previews requires it.
 
-## CRITICAL: Licensing and Modifications (GPL v3)
+## Licensing (GPL v3): required
 
-This project statically links and depends on the `nec2c` engine, which is licensed under the **GNU General Public License, version 3 (GPL v3)**. Due to the copyleft nature of this license, the entire combined project (the React application and the compiled WebAssembly engine) must be distributed under the GPL v3.
+This project statically links the `nec2c` engine, which is licensed under the
+**GNU General Public License, version 3**. The combined work (the React
+application and the compiled WebAssembly engine, `public/nec2.js` and
+`public/nec2.wasm`) must therefore be distributed under GPL v3.
 
-When making modifications to the project or the `nec2c` prediction engine (located in `nec2-build/nec2c-src/`), you **must** adhere to the following rules:
+The `nec2c` C source is not currently in the repository: `nec2-build/build.sh`
+expects it at `nec2-build/nec2c-src/`, and `nec2-build/PROVENANCE.md` records
+what is known about the committed binary. When you change the project or add or
+modify that source, you **must** follow these rules:
 
-1. **Retain All Attributions:** Do not delete, remove, or obscure any original copyright notices, license headers, or author-attribution files within the `nec2c` source code.
-2. **Mark Modifications:** If you modify any source files within `nec2-build/nec2c-src/`, the GPL v3 requires that the modified files carry prominent notices stating that they have been modified, along with a relevant date.
-3. **No License Changes:** Do not change the overall license of the repository to anything other than GPL v3. Do not attempt to re-license the software or add constraints that conflict with the GPL v3.
-4. **Source Code Availability:** Ensure that the repository structure continues to support the free distribution of the source code for both the frontend application and the engine.
+1. **Keep all attributions.** Do not delete, remove or obscure any copyright
+   notice, licence header or author-attribution file in the `nec2c` source.
+2. **Mark modifications.** GPL v3 requires any modified file under
+   `nec2-build/nec2c-src/` to carry a prominent notice that it was modified,
+   with a date.
+3. **No licence changes.** Do not change the repository's licence from GPL v3,
+   re-license the software, or add terms that conflict with GPL v3.
+4. **Keep the source available.** The repository must continue to support free
+   distribution of the source for both the frontend and the engine.
 
-Failure to adhere to these rules violates the GPL v3 license.
-
-If a finding turns out to be already fixed, or a false positive, say so on the
-issue — do not open a pull request whose diff is empty.
+Breaking these rules violates GPL v3.
 
 ## Dependency vulnerability scanning
 
-Every pull request runs `.github/workflows/osv-scanner.yml`, which scans **every** dependency in the repository with [OSV-Scanner](https://google.github.io/osv-scanner/), not just the ones the pull request changes. It fails on any known vulnerability of **any severity** that is not listed in `osv-scanner.toml`.
+Every pull request runs `.github/workflows/osv-scanner.yml`, which scans every dependency in the repository with [OSV-Scanner](https://google.github.io/osv-scanner/), not just the ones the pull request changes. It fails on any known vulnerability, of any severity, that is not listed in `osv-scanner.toml`.
 
 A pull request that never touched a dependency can still fail this check: it means a new advisory was published against something already in use. Treat it as this pull request's to deal with. It is not a flake, and re-running will not clear it.
 
 ### When the scan fails
 
 1. **Investigate every finding.** Record the package, the installed version, the advisory ID and severity, the first fixed version, whether it is a direct or a transitive dependency, and whether it ships at runtime or is dev/build tooling only.
-2. **Fix it where you can without changing functionality.** Upgrade within the existing semver range, bump the direct dependency that pulls it in, or force a patched transitive version with `overrides` (npm) / `pnpm.overrides` (pnpm). Then run this repo's full checks (`npm run typecheck`, `npm run lint`, `npm test`, `npm run build`) and confirm behaviour is unchanged. Put the fix in its own commit and say in the pull request what was fixed and how.
+2. **Fix it where you can without changing functionality.** Upgrade within the existing semver range, bump the direct dependency that pulls it in, or force a patched transitive version with `overrides` in `package.json`. Then run this repo's full checks (`npm run typecheck`, `npm run lint`, `npm test`, `npm run build`) and confirm behaviour is unchanged. Put the fix in its own commit and say in the pull request what was fixed and how.
 3. **Otherwise, stop and flag it to the user for a decision.** That covers: no fixed version exists; the fix needs a major/breaking upgrade; or the fix needs changes beyond the dependency bump. Leave the check red. Report the advisory ID and severity, what is affected and whether the vulnerable code is reachable in this project, and the options (wait for a fix, take the breaking upgrade, replace the package, or accept the risk for now).
 
 ### The allowlist (`osv-scanner.toml`) is the user's decision, never yours
@@ -81,13 +92,13 @@ Dependabot security-update pull requests (`.github/dependabot.yml`) are reviewed
 
 ## Code, workflow and secret scanning
 
-Three more checks run on every pull request. Like the dependency scan, each one looks at the **whole repository**, not just what the pull request changes, and any finding fails the check. Treat a failure as this pull request's to deal with, including on code it never touched.
+Three more checks run on every pull request. Like the dependency scan, each one looks at the whole repository, not just what the pull request changes, and any finding fails the check. Treat a failure as this pull request's to deal with, including on code it never touched.
 
 | Workflow | Tool | What it checks |
 |---|---|---|
 | `.github/workflows/codeql.yml` | GitHub CodeQL (`security-extended`) | This repository's own code: injection, path traversal, SSRF, unsafe redirects, XSS and similar, plus the workflow files themselves (`actions`) |
 | `.github/workflows/zizmor.yml` | zizmor | GitHub Actions workflows, composite actions and `dependabot.yml`: unpinned actions, over-broad permissions, credentials left in checkouts, template injection, dangerous triggers, known-vulnerable or impostor actions |
-| `.github/workflows/gitleaks.yml` | gitleaks | The **entire git history** for committed credentials (API keys, tokens, private keys) |
+| `.github/workflows/gitleaks.yml` | gitleaks | The entire git history for committed credentials (API keys, tokens, private keys) |
 
 ### When one of them fails
 
@@ -109,8 +120,7 @@ Follow the same three steps as for the dependency scan: **investigate** every fi
 Each tool has a way to mute a finding:
 - CodeQL: query filters, `paths-ignore` or a dismissed alert;
 - zizmor: `# zizmor: ignore[...]` or a `zizmor.yml`;
-- gitleaks: `.gitleaksignore` or `# gitleaks:allow`;
-- Ruff: `# noqa`.
+- gitleaks: `.gitleaksignore` or `# gitleaks:allow`.
 
 **Never add, widen or renew any of them unattended.** Add one only when the user has explicitly accepted that specific finding, record why and who decided next to it, and say so in the pull request. Do not weaken the checks either: no `continue-on-error`, no lowering `min-severity` or the query suite, no excluding paths, no changing when they run.
 
@@ -123,7 +133,7 @@ Several agents run against this repository independently and cannot see each
 other's work, so they converge on the same target often. One review across these
 repositories found three byte-identical pull requests renaming a single import,
 three separate attempts at splitting one function, and three sets of tests for
-one endpoint — eleven of the thirty rejected pull requests were duplicates of
+one endpoint. Eleven of the thirty rejected pull requests were duplicates of
 another open one.
 
 `.github/workflows/overlapping-pr-check.yml` comments on a pull request when
@@ -135,7 +145,8 @@ the same work, and to close the weaker one before both reach review.
 
 Finding that a task needs no code change is a complete result. Report it and
 stop. Do not open a pull request, and do not add an unrelated edit so that a
-pull request has something to carry.
+pull request has something to carry. If a reported finding is already fixed or
+is a false positive, say so on the issue instead.
 
 This used to be enforced the other way round. A CI gate (`empty-commit-check`)
 failed any branch whose diff was empty. It did stop empty pull requests, and it
