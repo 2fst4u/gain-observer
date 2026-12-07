@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://services.swpc.noaa.gov; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; img-src 'self' data:; connect-src 'self' https://services.swpc.noaa.gov https://cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -53,5 +53,11 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Cloudflare Web Analytics: cookie-free visit counts and real-visitor page
+         speed. Added here because Cloudflare's automatic injection uses an inline
+         script, which the CSP blocks. The token is public. The script is served
+         with CORS and CORP headers, so COEP require-corp allows it. -->
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" crossorigin="anonymous"
+      data-cf-beacon='{"token": "6e80955ba6e44644837c30a811ec0c91"}'></script>
   </body>
 </html>
