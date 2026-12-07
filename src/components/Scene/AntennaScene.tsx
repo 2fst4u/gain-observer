@@ -191,6 +191,10 @@ export function AntennaScene({ snapshot = null }: AntennaSceneProps) {
       role="img"
       aria-label="Interactive 3D visualisation of the HF antenna radiation pattern"
       camera={{ position: [18, 12, 22], fov: 45, near: 0.1, far: 1000 }}
+      // Nothing in the scene animates on its own, so draw a frame only when
+      // something changes (props, resize, OrbitControls including its damping,
+      // the gizmo's camera animation) instead of 60 times a second while idle.
+      frameloop="demand"
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: false }}
       style={{ background: 'var(--bg-canvas)' }}

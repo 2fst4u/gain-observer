@@ -7,7 +7,9 @@ import { feedlineLossDb, findFeedlinePreset } from '../src/physics/constants';
 
 // Mock specific three.js components to avoid jsdom warnings
 vi.mock('@react-three/fiber', () => ({
-  Canvas: ({ children }: { children: React.ReactNode }) => <div data-testid="canvas">{children}</div>,
+  Canvas: ({ children, frameloop }: { children: React.ReactNode; frameloop?: string }) => (
+    <div data-testid="canvas" data-frameloop={frameloop}>{children}</div>
+  ),
 }));
 
 vi.mock('@react-three/drei', () => ({
@@ -88,6 +90,8 @@ describe('AntennaScene', () => {
   it('renders correctly with live state', () => {
     const { getByTestId } = render(<AntennaScene />);
     expect(getByTestId('canvas')).toBeTruthy();
+    // The scene is static between changes, so it must not redraw every frame
+    expect(getByTestId('canvas').getAttribute('data-frameloop')).toBe('demand');
 
     // AntennaWire should receive live state props
     const antennaWire = getByTestId('antenna-wire');

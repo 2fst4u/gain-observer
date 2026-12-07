@@ -75,5 +75,20 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
+    rolldownOptions: {
+      output: {
+        // Split the large libraries out of the app bundle. They change far
+        // less often than the app, so their hashed files stay cached in the
+        // browser across deployments, and the browser downloads them in
+        // parallel rather than as one 1.5 MB file.
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-three', test: /node_modules[\\/](three|three-stdlib|@react-three|react-use-measure|its-fine|suspend-react|zustand)[\\/]/, priority: 3 },
+            { name: 'vendor-charts', test: /node_modules[\\/](chart\.js|chartjs-plugin-annotation|react-chartjs-2|@kurkle)[\\/]/, priority: 2 },
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 1 },
+          ],
+        },
+      },
+    },
   },
 });
