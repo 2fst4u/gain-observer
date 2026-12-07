@@ -2,6 +2,7 @@
 // modelled ionosphere: shaded by relative power density on the ground, with
 // outlines for the half-power beam's reach.
 
+import { memo } from "react";
 import type { PropagationPrediction } from "../../physics/propagation";
 import type { UnitSystem } from "../../physics/units";
 import { calculateMaxRangeKm, nothingReturns } from "./propagationRadarUtils";
@@ -20,7 +21,10 @@ export interface PropagationRadarProps {
   readonly size?: number;
 }
 
-export function PropagationRadar({
+// Memoised: rebuilding the coverage shading costs ~15 ms of path strings, and
+// the parent re-renders on model edits (e.g. a length drag) that leave the
+// prediction itself unchanged.
+export const PropagationRadar = memo(function PropagationRadar({
   prediction,
   units,
   size = 280,
@@ -103,4 +107,4 @@ export function PropagationRadar({
       <RadarLegend absolute={prediction.coverage?.receivedDbm !== undefined} />
     </figure>
   );
-}
+});

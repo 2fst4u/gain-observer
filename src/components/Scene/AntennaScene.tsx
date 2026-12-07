@@ -7,7 +7,7 @@
 
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, GizmoHelper, GizmoViewport } from '@react-three/drei';
-import { Suspense } from 'react';
+import { Suspense, memo } from 'react';
 import { AntennaWire } from './AntennaWire';
 import { GroundPlane } from './GroundPlane';
 import { RadiationPattern } from './RadiationPattern';
@@ -185,7 +185,10 @@ function SceneContents({ snapshot = null }: AntennaSceneProps) {
   );
 }
 
-export function AntennaScene({ snapshot = null }: AntennaSceneProps) {
+// Memoised so App re-rendering (`loading` toggles twice per solve) does not
+// re-render the Canvas, which re-renders the whole scene graph and requests a
+// new WebGL frame. The scene reads everything else from the store itself.
+export const AntennaScene = memo(function AntennaScene({ snapshot = null }: AntennaSceneProps) {
   return (
     <Canvas
       role="img"
@@ -204,4 +207,4 @@ export function AntennaScene({ snapshot = null }: AntennaSceneProps) {
       <SceneContents snapshot={snapshot} />
     </Canvas>
   );
-}
+});

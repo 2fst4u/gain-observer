@@ -11,8 +11,12 @@ import { PolarPlots } from '../Charts/PolarPlots';
 import { ThemeToggle } from '../UI/ThemeToggle';
 import { UnitToggle } from './UnitToggle';
 import { ComparisonControl } from './ComparisonControl';
+import { memo } from 'react';
 
-export function ControlPanel() {
+// Takes no props and every section subscribes to the store itself, so App
+// re-rendering (e.g. `loading` toggling on every solve) must not re-render the
+// whole sidebar, including the propagation radar's hundreds of SVG paths.
+export const ControlPanel = memo(function ControlPanel() {
   return (
     <>
       {/* SEO: Use <aside> for sidebar content instead of a generic <div> */}
@@ -74,4 +78,4 @@ export function ControlPanel() {
       </aside>
     </>
   );
-}
+});
