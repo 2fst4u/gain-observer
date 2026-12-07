@@ -55,3 +55,11 @@ that reader in mind.
 It is GPL v3 because it statically links `nec2c` (by N. Kyriazis), which is
 itself GPL v3. See LICENSE for the full text. The ionosphere model is a port of
 PyIRI (MIT) using the IRI coefficient maps; see THIRD_PARTY_NOTICES.md.
+
+## Privacy
+
+There are no accounts and no cookies, and your antenna designs stay in your
+browser. The site uses Cloudflare Web Analytics, which is cookie-free and
+reports only totals (page views, browser type, country and page load times),
+without identifying or fingerprinting you. The propagation view asks for your
+location only when you request it, and the solar data comes straight from NOAA.

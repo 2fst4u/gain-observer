@@ -1,0 +1,12 @@
+# gitleaks false positives. Only the repository owner may add entries here
+# (see AGENTS.md); each needs a reason and who decided.
+
+# Accepted by the repository owner on 2026-12-07.
+# index.html as added in d34bb9c (#979) carries the Cloudflare Web Analytics
+# site token in the beacon's data-cf-beacon attribute. It is not a credential:
+# the beacon token is public by design (Cloudflare's own automatic injection
+# serves it in every page's HTML) and it only lets a browser send page-view
+# beacons for this site. This fingerprint covers only that commit's line, so
+# #979 must be merged with a merge commit (which keeps d34bb9c); any later
+# change to the line needs a fresh decision.
+d34bb9c56aac0e0bb151c1882406d4301da5044a:index.html:generic-api-key:61
