@@ -22,3 +22,8 @@ not_found_handling = "single-page-application"
 
 [build]
 command = "npm run build"
+
+# Workers Logs: keep request logs so failed or unexpected requests can be
+# traced in the dashboard
+[observability]
+enabled = true
