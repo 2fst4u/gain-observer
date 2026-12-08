@@ -214,9 +214,13 @@ label,
   flex: 1 1 auto;
 }
 
+/* The gap keeps a long value off its label ("Near-vertical (NVIS)
+   raysReturn (below …)"), and a value that wraps stays right-aligned
+   with the values above and below it. */
 .stat {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   padding: 4px 0;
   font-variant-numeric: tabular-nums;
 }
@@ -237,6 +241,7 @@ label,
 .stat-value {
   color: var(--text);
   font-weight: 600;
+  text-align: right;
 }
 
 .stat-value.accent {
@@ -272,6 +277,16 @@ label,
   background: var(--accent);
   color: var(--on-accent);
   border-color: var(--accent);
+}
+
+/* Hovering a primary or active button keeps its accent fill, shifted a
+   little towards the text colour. The generic button hover swapped in
+   --panel-hover under the --on-accent text: white on near-white in the
+   light theme, near-black on dark grey in the dark theme. */
+button.primary:hover:not(:disabled):not([aria-disabled="true"]),
+.button-group button.active:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--accent) 85%, var(--text));
+  border-color: color-mix(in srgb, var(--accent) 85%, var(--text));
 }
 
 .compare-summary {
