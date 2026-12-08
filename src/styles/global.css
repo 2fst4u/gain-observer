@@ -78,6 +78,7 @@ body {
 }
 
 .scene-pane-title {
+  margin: 0;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -414,4 +415,18 @@ label,
     bottom: 10px;
     height: 88px;
   }
+}
+
+/* Shown by index.html when JavaScript is off, above the static first frame */
+.noscript-notice {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--bg-raised);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  text-align: center;
 }

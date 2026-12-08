@@ -51,7 +51,12 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <noscript><p class="noscript-notice">HF Gain Visualiser needs JavaScript (and WebAssembly) to model and draw antenna patterns.</p></noscript>
+    <!-- Static copy of the app's first frame (src/App.tsx, LiveAntennaScene),
+         so the loading message paints with the HTML instead of waiting for
+         every script chunk. React replaces it on mount. Keep the classes and
+         text in step with App.tsx (tests/indexPlaceholder.test.ts checks). -->
+    <div id="root"><main class="app-shell"><section class="app-viewport"><section class="scene-pane"><header class="scene-pane-header"><h2 class="scene-pane-title">Radiation Pattern</h2><div class="scene-pane-subtitle">Live view</div></header><div class="loading-overlay" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div> Loading NEC-2 WebAssembly…</div></section></section><aside class="app-controls"></aside></main></div>
     <script type="module" src="/src/main.tsx"></script>
     <!-- Cloudflare Web Analytics: cookie-free visit counts and real-visitor page
          speed. Added here because Cloudflare's automatic injection uses an inline
