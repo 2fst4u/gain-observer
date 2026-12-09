@@ -136,6 +136,13 @@ function subsolarPoint(jd: number): { lon: number; lat: number } {
   return { lon, lat: dec };
 }
 
+/** Solar zenith at a location for a given subsolar point, degrees. */
+function zenithFromSubsolarDeg(sun: { lon: number; lat: number }, lat: number, lon: number): number {
+  const cosZ = Math.sin(sun.lat * DEG) * Math.sin(lat * DEG) +
+    Math.cos(sun.lat * DEG) * Math.cos(lat * DEG) * Math.cos((sun.lon - lon) * DEG);
+  return Math.acos(Math.max(-1, Math.min(1, cosZ))) / DEG;
+}
+
 // The coverage map asks for the solar zenith at thousands of points for one
 // instant; the subsolar point depends only on the instant, so keep the last.
 let lastSunTime = NaN;
@@ -151,10 +158,7 @@ export function solarZenithAtDeg(date: Date, lat: number, lon: number): number {
     ));
     lastSunTime = time;
   }
-  const sun = lastSun;
-  const cosZ = Math.sin(sun.lat * DEG) * Math.sin(lat * DEG) +
-    Math.cos(sun.lat * DEG) * Math.cos(lat * DEG) * Math.cos((sun.lon - lon) * DEG);
-  return Math.acos(Math.max(-1, Math.min(1, cosZ))) / DEG;
+  return zenithFromSubsolarDeg(lastSun, lat, lon);
 }
 
 /** Solar zenith at a location on the 15th of a month at a UT hour, as PyIRI
@@ -162,10 +166,7 @@ export function solarZenithAtDeg(date: Date, lat: number, lon: number): number {
 function midMonthSolarZenithDeg(year: number, month: number, utHour: number, lon: number, lat: number): number {
   const hour = Math.trunc(utHour);
   const minute = Math.trunc((utHour - hour) * 60);
-  const sun = subsolarPoint(julianDate(year, month, 15, hour, minute));
-  const cosZ = Math.sin(sun.lat * DEG) * Math.sin(lat * DEG) +
-    Math.cos(sun.lat * DEG) * Math.cos(lat * DEG) * Math.cos((sun.lon - lon) * DEG);
-  return Math.acos(Math.max(-1, Math.min(1, cosZ))) / DEG;
+  return zenithFromSubsolarDeg(subsolarPoint(julianDate(year, month, 15, hour, minute)), lat, lon);
 }
 
 function effectiveSolarZenith(chi: number): number {
