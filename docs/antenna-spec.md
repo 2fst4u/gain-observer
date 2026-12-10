@@ -235,5 +235,5 @@ are needed before claiming installation-specific accuracy.
 The shipped NEC loader/Wasm passed the numerical regressions but their original
 source revision and compiler have not been recovered. Artifact hashes and the
 verified-source requirements for future builds are recorded in
-[`nec2-build/PROVENANCE.md`](../nec2-build/PROVENANCE.md). This limitation is not
-resolved by assigning a guessed engine version or an unrelated upstream source.
+[`nec2-build/PROVENANCE.md`](../nec2-build/PROVENANCE.md). Labelling the binary
+with a guessed version or an unrelated upstream source would not fix this.
