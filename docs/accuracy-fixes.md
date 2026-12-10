@@ -1,8 +1,8 @@
 # Accuracy repair status
 
-The review led to the following implementation changes. Tests use the real
-committed NEC Wasm where physical solver behaviour matters; analytic circuit
-checks independently verify feed-network calculations.
+Fixes made after an accuracy review of the model. Tests use the real committed
+NEC Wasm where solver behaviour matters; analytic circuit checks verify the
+feed-network calculations independently.
 
 | Finding | Implemented repair | Regression evidence |
 |---|---|---|
@@ -23,24 +23,20 @@ over real soil, distinguish escaping efficiency from the NEC budget, avoid
 interpreting current-envelope range as reflection, and route the full cable
 outside the loop plane so it cannot accidentally connect to the base.
 
-The default ray view is now an explicit ideal-shell geometry illustration.
-Actual ionospheric coverage and received SNR require a validated propagation
-model and a link budget; they are not supplied by this implementation.
-
-*Superseded November 2026:* the ideal shell was replaced by rays traced through
-the IRI monthly-median ionosphere (see "Skywave propagation" in
-`antenna-spec.md`). Received SNR and availability are still not calculated.
+The ray view was reduced to an ideal-shell geometry illustration at the time.
+In November 2026 the shell was replaced by rays traced through the IRI
+monthly-median ionosphere (see "Skywave propagation" in `antenna-spec.md`).
+Received SNR and availability are still not calculated.
 
 Two limitations remain explicit: the choked terminated-delta feed has not been
 numerically repaired, and the original native engine source/toolchain has not
-been recovered. The former is blocked; the latter is documented with unchanged
-artifact hashes and verified-source gates for future builds in
-[`nec2-build/PROVENANCE.md`](../nec2-build/PROVENANCE.md). Neither is disguised
-as a completed scientific validation.
+been recovered. The first is unresolved, so the engine rejects that
+configuration. The second is documented, with the artifact hashes and the
+source checks required for future builds, in
+[`nec2-build/PROVENANCE.md`](../nec2-build/PROVENANCE.md).
 
-After rebasing onto the current main branch, clean-install validation passed
-108 test files / 1,194 tests with no skips, ESLint, TypeScript checks and the
-production build. No production deployment is part of this repair.
+At the time, a clean install passed 108 test files / 1,194 tests with no
+skips, ESLint, TypeScript checks and the production build.
 
 ## SWR curve, lobe elevation and solve latency (November 2026)
 
