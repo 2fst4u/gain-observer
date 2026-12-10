@@ -285,6 +285,13 @@ function clampSegments(n: number): number {
   return v % 2 === 0 ? v + 1 : v;
 }
 
+/** Keep the feed point on the wire after the antenna length changes. */
+function clampFeedlineOffset(s: { length: number; feedlineOffset: number }): void {
+  const limit = Math.max(0, s.length / 2 - FEED_BRIDGE_LENGTH_M);
+  if (s.feedlineOffset > limit) s.feedlineOffset = limit;
+  if (s.feedlineOffset < -limit) s.feedlineOffset = -limit;
+}
+
 function createComparisonSnapshot(state: AntennaState): ComparisonSnapshot | null {
   if (!state.result || state.sweep.length === 0) return null;
   return {
@@ -456,9 +463,7 @@ export const useAntennaStore = create<AntennaState>()(
         s.transformerEnabled = transformerDefaults.enabled;
         s.transformerRatio = transformerDefaults.ratio;
 
-        const limit = Math.max(0, s.length / 2 - FEED_BRIDGE_LENGTH_M);
-        if (s.feedlineOffset > limit) s.feedlineOffset = limit;
-        if (s.feedlineOffset < -limit) s.feedlineOffset = -limit;
+        clampFeedlineOffset(s);
       }),
 
       setFrequency: (mhz) => set((s) => {
@@ -475,9 +480,7 @@ export const useAntennaStore = create<AntennaState>()(
         if (s.antennaType === 'sloping-v') {
           s.vAngle = computeOptimalVAngleDeg(s.length, s.frequency, s.height);
         }
-        const limit = Math.max(0, s.length / 2 - FEED_BRIDGE_LENGTH_M);
-        if (s.feedlineOffset > limit) s.feedlineOffset = limit;
-        if (s.feedlineOffset < -limit) s.feedlineOffset = -limit;
+        clampFeedlineOffset(s);
       }),
 
       setHalfWaveLength: () => set((s) => {
@@ -494,9 +497,7 @@ export const useAntennaStore = create<AntennaState>()(
         if (s.antennaType === 'sloping-v') {
           s.vAngle = computeOptimalVAngleDeg(s.length, s.frequency, s.height);
         }
-        const limit = Math.max(0, s.length / 2 - FEED_BRIDGE_LENGTH_M);
-        if (s.feedlineOffset > limit) s.feedlineOffset = limit;
-        if (s.feedlineOffset < -limit) s.feedlineOffset = -limit;
+        clampFeedlineOffset(s);
       }),
 
       setLegLengthMultiple: (n) => set((s) => {
@@ -504,12 +505,8 @@ export const useAntennaStore = create<AntennaState>()(
         if (!Number.isFinite(n) || n < 1) return;
         s.designFrequency = s.frequency;
         s.length = Math.round(n) * 2 * (299.792458 / s.frequency);
-        if (s.antennaType === 'sloping-v') {
-          s.vAngle = computeOptimalVAngleDeg(s.length, s.frequency, s.height);
-        }
-        const limit = Math.max(0, s.length / 2 - FEED_BRIDGE_LENGTH_M);
-        if (s.feedlineOffset > limit) s.feedlineOffset = limit;
-        if (s.feedlineOffset < -limit) s.feedlineOffset = -limit;
+        s.vAngle = computeOptimalVAngleDeg(s.length, s.frequency, s.height);
+        clampFeedlineOffset(s);
       }),
 
       setHeight: (meters) => set((s) => {
