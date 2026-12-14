@@ -166,13 +166,34 @@ export function traceIonosphere(layers: LayerParameters, frequencyMHz: number): 
   return { profile, fan: traceFan(profile, frequencyMHz, FAN_STEP_DEG) };
 }
 
+// The propagation panel predicts again for every new pattern, transmitter
+// power or ground, but the traced profile and fan depend only on the layers
+// and the frequency. The last trace is kept, keyed on the layers' values (not
+// the object) so it can never be stale.
+let lastTrace: { layers: LayerParameters; frequencyMHz: number; traced: ReturnType<typeof traceIonosphere> } | undefined;
+
+function sameLayers(a: LayerParameters, b: LayerParameters): boolean {
+  const keys = Object.keys(a) as (keyof LayerParameters)[];
+  if (keys.length !== Object.keys(b).length) return false;
+  return keys.every((key) => Object.is(a[key], b[key]));
+}
+
+function cachedTrace(layers: LayerParameters, frequencyMHz: number): ReturnType<typeof traceIonosphere> {
+  if (lastTrace && Object.is(lastTrace.frequencyMHz, frequencyMHz) && sameLayers(lastTrace.layers, layers)) {
+    return lastTrace.traced;
+  }
+  const traced = traceIonosphere(layers, frequencyMHz);
+  lastTrace = { layers: { ...layers }, frequencyMHz, traced };
+  return traced;
+}
+
 /**
  * Where each bearing's strongest lobe and half-power beam land at the
  * operating frequency. Feed losses change only realized gain; they cannot
  * change which rays return or where.
  */
 export function predictPropagation(input: PropagationInputs): PropagationPrediction {
-  const { profile, fan } = traceIonosphere(input.layers, input.frequencyMHz);
+  const { profile, fan } = cachedTrace(input.layers, input.frequencyMHz);
   const pattern = input.pattern;
   const azimuthalHops: NonNullable<PropagationPrediction['azimuthalHops']> = [];
   const offset = input.realizedGainOffsetDb;
