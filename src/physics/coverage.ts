@@ -146,7 +146,7 @@ export function computeCoverage(
   // will be drawn; the second recomputes at that radius for finer bins.
   // Both passes sample the same bearings, so their path samples are shared,
   // and the antenna gains along the fan do not depend on the radius.
-  const paths: PathCache = new Map();
+  const paths = pathCacheFor(link, pattern.dPhi);
   const gains = fanGains(pattern, fan);
   const wide = mapCoverage(pattern, fan, frequencyMHz, ground, maxHops, undefined, link, paths, gains);
   if (!wide) return undefined;
@@ -182,6 +182,22 @@ interface PathSamples {
 
 /** Path samples by bearing, for one link. */
 type PathCache = Map<number, PathSamples>;
+
+// The propagation panel redraws the map for every new pattern, transmitter
+// power or ground at the same link, and the path samples depend only on the
+// link's instant and station and on the bearing. The last link's samples are
+// kept; keying on the sector width bounds the map to one set of bearings.
+let lastPaths: { time: number; latitudeDeg: number; longitudeDeg: number; dPhi: number; paths: PathCache } | undefined;
+
+function pathCacheFor(link: LinkInputs | undefined, dPhi: number): PathCache {
+  if (!link) return new Map();
+  const time = link.date.getTime();
+  if (!lastPaths || !Object.is(lastPaths.time, time) || !Object.is(lastPaths.latitudeDeg, link.latitudeDeg) ||
+    !Object.is(lastPaths.longitudeDeg, link.longitudeDeg) || !Object.is(lastPaths.dPhi, dPhi)) {
+    lastPaths = { time, latitudeDeg: link.latitudeDeg, longitudeDeg: link.longitudeDeg, dPhi, paths: new Map() };
+  }
+  return lastPaths.paths;
+}
 
 /**
  * Absorption inputs sampled along one bearing: solar zenith, longitudinal
