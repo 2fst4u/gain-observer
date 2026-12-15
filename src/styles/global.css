@@ -154,6 +154,14 @@ select {
   width: 100%;
 }
 
+/* Text fields match the height of the buttons and selects they share a
+   row with (½λ, Match 1:1, Auto); 5px padding left them 2px shorter. */
+input[type='number'],
+input[type='text'] {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
 /* Options take the theme's colours explicitly: browsers that draw the list
    themselves otherwise mix the select's text colour with their own
    highlight and background, which can leave hovered text unreadable. */
@@ -324,7 +332,8 @@ button.primary:hover:not(:disabled):not([aria-disabled="true"]),
   top: 10px;
   left: 10px;
   right: 10px;
-  background: rgba(220, 50, 50, 0.15);
+  /* Opaque, so the message's contrast doesn't depend on the scene behind. */
+  background: color-mix(in srgb, var(--danger) 12%, var(--bg-raised));
   color: var(--danger);
   border: 1px solid var(--danger);
   padding: 8px 12px;

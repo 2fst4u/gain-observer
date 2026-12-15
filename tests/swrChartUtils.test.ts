@@ -522,7 +522,7 @@ describe('buildAnnotations', () => {
       type: 'line',
       xMin: 7.15,
       xMax: 7.15,
-      borderColor: 'rgba(255, 255, 255, 0.3)',
+      borderColor: 'rgba(128, 128, 128, 0.6)',
       borderWidth: 1,
       borderDash: [2, 2],
     });

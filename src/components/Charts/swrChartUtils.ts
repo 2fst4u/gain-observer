@@ -214,7 +214,9 @@ export function buildAnnotations(
       type: 'line',
       xMin: stats.minFreq,
       xMax: stats.minFreq,
-      borderColor: 'rgba(255, 255, 255, 0.3)',
+      // A mid grey shows on both themes; translucent white vanished on the
+      // light theme's white chart background.
+      borderColor: 'rgba(128, 128, 128, 0.6)',
       borderWidth: 1,
       borderDash: [2, 2],
     };
