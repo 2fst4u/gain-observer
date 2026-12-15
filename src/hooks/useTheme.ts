@@ -14,6 +14,15 @@ export function useTheme(): void {
     setTheme: s.setTheme,
   })));
 
+  // Switch <html data-theme> as soon as the store changes, before React
+  // re-renders: the SWR and polar charts read the theme's CSS variables
+  // while they render, ahead of the effect below. Left to that effect, a
+  // theme toggle drew the charts in the previous theme's colours. Declared
+  // first so it is subscribed before the restore below can change the theme.
+  useEffect(() => useAntennaStore.subscribe((s, prev) => {
+    if (s.theme !== prev.theme) document.documentElement.dataset.theme = s.theme;
+  }), []);
+
   // Restore on mount.
   useEffect(() => {
     try {

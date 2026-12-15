@@ -42,14 +42,16 @@
 
   --text: #1a1f2a;
   --text-dim: #525a68;
-  --text-muted: #687187;
+  /* Text colours here clear 4.5:1 on every light surface they sit on,
+     including --bg (#f3f5f8) and white text on --accent. */
+  --text-muted: #646c82;
 
-  --accent: #1f7bd6;
+  --accent: #1a6fc4;
   --on-accent: #ffffff;
 
-  --success: #278d4a;
-  --danger: #cc3333;
-  --warning: #d97706;
+  --success: #1f7a3f;
+  --danger: #c02c2c;
+  --warning: #b45309;
 
   --chart-grid: rgba(0, 0, 0, 0.08);
   --chart-text: #3a4250;
