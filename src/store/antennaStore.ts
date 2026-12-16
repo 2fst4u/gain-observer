@@ -38,7 +38,7 @@ import {
 
 import type { Theme } from '../utils/themeColors';
 import type { UnitSystem } from '../physics/units';
-import { MIN_SEGS_PER_LEG, MAX_SEGS_PER_LEG, type Orientation, type DeltaFeed } from './antennaGeometry';
+import type { Orientation, DeltaFeed } from './antennaGeometry';
 import {
   calculateDefaultLength,
   computeOptimalVAngleDeg,
@@ -214,8 +214,6 @@ export interface AntennaState {
   setDeltaFeed(feed: DeltaFeed): void;
   setTerminatingResistor(ohms: number): void;
   setWhipCounterpoise(enabled: boolean): void;
-  setWireRadius(meters: number): void;
-  setSegments(n: number): void;
   setGround(id: string): void;
   setCustomGround(sigma: number, epsilon: number): void;
   setFeedline(id: string): void;
@@ -276,13 +274,6 @@ const INITIAL_SWR_VIEW = clampSwrView(INITIAL_FREQ, defaultSwrSpan(INITIAL_FREQ)
 function clampFreq(f: number): number {
   if (!Number.isFinite(f)) return 7.1;
   return Math.max(1.8, Math.min(30, f));
-}
-
-function clampSegments(n: number): number {
-  if (!Number.isFinite(n)) return 21;
-  const odd = Math.round(n);
-  const v = Math.max(MIN_SEGS_PER_LEG, Math.min(MAX_SEGS_PER_LEG, odd));
-  return v % 2 === 0 ? v + 1 : v;
 }
 
 /** Keep the feed point on the wire after the antenna length changes. */
@@ -571,13 +562,6 @@ export const useAntennaStore = create<AntennaState>()(
       setWhipCounterpoise: (enabled) => set((s) => {
         s.whipCounterpoise = !!enabled;
       }),
-
-      setWireRadius: (r) => set((s) => {
-        if (!Number.isFinite(r)) return;
-        s.wireRadius = Math.max(0.0001, r);
-      }),
-
-      setSegments: (n) => set((s) => { s.segments = clampSegments(n); }),
 
       setGround: (id) => set((s) => {
         s.groundId = id;
