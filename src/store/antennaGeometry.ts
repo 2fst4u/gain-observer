@@ -141,8 +141,6 @@ function calcInvertedVPoints(
     legPointAt,
     apexLeft: legPointAt(0, -1),
     apexRight: legPointAt(0, 1),
-    tipLeft: legPointAt(legLen, -1),
-    tipRight: legPointAt(legLen, 1),
   };
 }
 
