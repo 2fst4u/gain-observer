@@ -12,9 +12,12 @@ export function VAngleControl() {
     return null;
   }
 
+  // The Sloping V's optimal angle is computed, so it arrives unrounded.
+  const shownAngle = Number(vAngle.toFixed(1));
+
   return (
     <>
-      <label htmlFor="sloping-v-angle" style={{ marginTop: 10 }}>V opening angle (°) — {vAngle}°</label>
+      <label htmlFor="sloping-v-angle" style={{ marginTop: 10 }}>V opening angle (°) — {shownAngle}°</label>
       <input
         id="sloping-v-angle"
         type="range"
@@ -23,7 +26,7 @@ export function VAngleControl() {
         step={1}
         value={vAngle}
         aria-label="V opening angle in degrees"
-        aria-valuetext={`${vAngle}°`}
+        aria-valuetext={`${shownAngle}°`}
         onChange={(e) => {
           const val = parseFloat(e.target.value);
           if (isNaN(val)) return;
