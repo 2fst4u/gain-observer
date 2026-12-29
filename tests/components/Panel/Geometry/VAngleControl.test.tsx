@@ -57,6 +57,15 @@ describe('VAngleControl', () => {
     expect(slider.getAttribute('aria-valuetext')).toBe('90°');
   });
 
+  it('rounds a computed angle to one decimal for display', () => {
+    mockAntennaStore(buildMockState({ antennaType: 'sloping-v', vAngle: 100.6039473617981 }));
+    render(<VAngleControl />);
+
+    expect(screen.getByText('V opening angle (°) — 100.6°')).toBeDefined();
+    const slider = screen.getByRole('slider', { name: 'V opening angle in degrees' });
+    expect(slider.getAttribute('aria-valuetext')).toBe('100.6°');
+  });
+
   it('calls setVAngle when slider value changes', () => {
     const setVAngleMock = vi.fn();
     mockAntennaStore(buildMockState({ antennaType: 'sloping-v', vAngle: 120, setVAngle: setVAngleMock }));
