@@ -36,7 +36,6 @@ function useSceneConfiguration(snapshot: ComparisonSnapshot | null) {
     liveFeedlineOffset: s.feedlineOffset,
     liveWhipCounterpoise: s.whipCounterpoise,
     liveVAngle: s.vAngle,
-    liveLegSlope: s.legSlope,
     liveFoldedDipoleAperture: s.foldedDipoleAperture,
     liveYagiReflectorRatio: s.yagiReflectorRatio,
     liveYagiDirectorRatio: s.yagiDirectorRatio,
@@ -70,7 +69,6 @@ function useSceneConfiguration(snapshot: ComparisonSnapshot | null) {
   const feedlineOffset = snapshot?.feedlineOffset ?? store.liveFeedlineOffset;
   const whipCounterpoise = snapshot?.whipCounterpoise ?? store.liveWhipCounterpoise;
   const vAngle = snapshot?.vAngle ?? store.liveVAngle;
-  const legSlope = snapshot?.legSlope ?? store.liveLegSlope;
   const foldedDipoleAperture = snapshot?.foldedDipoleAperture ?? store.liveFoldedDipoleAperture;
   const yagiReflectorRatio = snapshot?.yagiReflectorRatio ?? store.liveYagiReflectorRatio;
   const yagiDirectorRatio = snapshot?.yagiDirectorRatio ?? store.liveYagiDirectorRatio;
@@ -104,7 +102,6 @@ function useSceneConfiguration(snapshot: ComparisonSnapshot | null) {
     feedlineOffset,
     whipCounterpoise,
     vAngle,
-    legSlope,
     foldedDipoleAperture,
     yagiReflectorRatio,
     yagiDirectorRatio,
@@ -148,7 +145,6 @@ function SceneContents({ snapshot = null }: AntennaSceneProps) {
           feedlineOffset={config.feedlineOffset}
           whipCounterpoise={config.whipCounterpoise}
           vAngle={config.vAngle}
-          legSlope={config.legSlope}
           frequency={config.frequency}
           designFrequency={config.designFrequency}
           groundId={config.groundId}

@@ -88,7 +88,6 @@ export function makeComparisonSnapshot(
     wireRadius: 0.001,
     segments: 21,
     vAngle: 120,
-    legSlope: 0,
     foldedDipoleAperture: 0.1,
     yagiReflectorRatio: 1.05,
     yagiDirectorRatio: 0.96,

@@ -17,7 +17,7 @@ const BASE_PARAMS = {
   segments: 21,
 };
 
-const V_PARAMS = { ...BASE_PARAMS, vAngle: 90, legSlope: 0 };
+const V_PARAMS = { ...BASE_PARAMS, vAngle: 90 };
 
 /**
  * Sum NEC segments across every sub-wire that shares the given leg tag.
@@ -35,7 +35,7 @@ describe('V-antenna wavelength-based segmentation', () => {
       const freq = 7.1;
       const lambda = wavelengthMeters(freq);
       const total = 2 * lambda + FEED_BRIDGE_LENGTH_M;
-      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total, legSlope: 15 });
+      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total });
 
       expect(legSegs(wires)).toBeGreaterThanOrEqual(SEGS_PER_WAVELENGTH);
     });
@@ -44,7 +44,7 @@ describe('V-antenna wavelength-based segmentation', () => {
       const freq = 7.1;
       const lambda = wavelengthMeters(freq);
       const total = 2 * lambda + FEED_BRIDGE_LENGTH_M;
-      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total, legSlope: 15 });
+      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total });
 
       expect(legSegs(wires, LEFT_LEG_TAG)).toBe(legSegs(wires, RIGHT_LEG_TAG));
     });
@@ -68,10 +68,10 @@ describe('V-antenna wavelength-based segmentation', () => {
       const total = 2 * lambda + FEED_BRIDGE_LENGTH_M; // 1λ per leg at 7.1 MHz
 
       const segsLow = legSegs(
-        buildSlopingVWires({ ...V_PARAMS, frequency: baseFreq, length: total, legSlope: 10 }),
+        buildSlopingVWires({ ...V_PARAMS, frequency: baseFreq, length: total }),
       );
       const segsHigh = legSegs(
-        buildSlopingVWires({ ...V_PARAMS, frequency: baseFreq * 2, length: total, legSlope: 10 }),
+        buildSlopingVWires({ ...V_PARAMS, frequency: baseFreq * 2, length: total }),
       );
 
       // At 14.2 MHz the same physical length is 2λ → tail count doubles.
@@ -88,8 +88,8 @@ describe('V-antenna wavelength-based segmentation', () => {
       const total1 = 2 * lambda + FEED_BRIDGE_LENGTH_M; // 1λ per leg
       const total2 = 4 * lambda + FEED_BRIDGE_LENGTH_M; // 2λ per leg
 
-      const segs1 = legSegs(buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total1, legSlope: 10 }));
-      const segs2 = legSegs(buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total2, legSlope: 10 }));
+      const segs1 = legSegs(buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total1 }));
+      const segs2 = legSegs(buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total2 }));
 
       // Tail segments scale linearly with leg length; the graded prefix is
       // a fixed handful of segments. So the ratio approaches 2 but is
@@ -109,7 +109,7 @@ describe('V-antenna wavelength-based segmentation', () => {
       const lambda = wavelengthMeters(freq);
       const total = 12 * lambda + FEED_BRIDGE_LENGTH_M;
       const legLambdas = (total - FEED_BRIDGE_LENGTH_M) / 2 / lambda;
-      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total, legSlope: 10 });
+      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total });
 
       // At least roughly SEGS_PER_WAVELENGTH per λ of leg.
       expect(legSegs(wires)).toBeGreaterThanOrEqual(legLambdas * SEGS_PER_WAVELENGTH * 0.9);
@@ -144,7 +144,6 @@ describe('V-antenna wavelength-based segmentation', () => {
         frequency: 7.1,
         length: 2,
         segments: 1,
-        legSlope: 15,
       });
       expect(legSegs(wires)).toBeGreaterThanOrEqual(MIN_SEGS_PER_LEG);
     });
@@ -182,7 +181,7 @@ describe('V-antenna wavelength-based segmentation', () => {
       const freq = 18.118;
       const lambda = wavelengthMeters(freq);
       const total = 20 * lambda + FEED_BRIDGE_LENGTH_M; // 10λ per leg
-      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total, legSlope: 10 });
+      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total });
 
       for (const tag of [LEFT_LEG_TAG, RIGHT_LEG_TAG] as const) {
         const segs = apexToTipSegLengths(wires, tag, tag === LEFT_LEG_TAG ? 'left' : 'right');
@@ -195,7 +194,7 @@ describe('V-antenna wavelength-based segmentation', () => {
       const freq = 18.118;
       const lambda = wavelengthMeters(freq);
       const total = 20 * lambda + FEED_BRIDGE_LENGTH_M; // 10λ per leg
-      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total, legSlope: 10 });
+      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total });
 
       for (const tag of [LEFT_LEG_TAG, RIGHT_LEG_TAG] as const) {
         const segs = apexToTipSegLengths(wires, tag, tag === LEFT_LEG_TAG ? 'left' : 'right');
@@ -212,7 +211,7 @@ describe('V-antenna wavelength-based segmentation', () => {
       const freq = 18.118;
       const lambda = wavelengthMeters(freq);
       const total = 20 * lambda + FEED_BRIDGE_LENGTH_M; // 10λ per leg
-      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total, legSlope: 10 });
+      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total });
       const segs = apexToTipSegLengths(wires, RIGHT_LEG_TAG, 'right');
 
       // The first few segments should monotonically increase until plateauing
@@ -229,7 +228,7 @@ describe('V-antenna wavelength-based segmentation', () => {
       const freq = 7.1;
       const lambda = wavelengthMeters(freq);
       const total = 2 * lambda + FEED_BRIDGE_LENGTH_M;
-      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total, legSlope: 10 });
+      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total });
 
       const bridge = wires.find((w) => w.tag === FEED_BRIDGE_TAG)!;
       expect(bridge.segments).toBe(1);
@@ -239,7 +238,7 @@ describe('V-antenna wavelength-based segmentation', () => {
       const freq = 14.2;
       const lambda = wavelengthMeters(freq);
       const total = 10 * lambda + FEED_BRIDGE_LENGTH_M;
-      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total, legSlope: 10 });
+      const wires = buildSlopingVWires({ ...V_PARAMS, frequency: freq, length: total });
 
       const bridge = wires.find((w) => w.tag === FEED_BRIDGE_TAG)!;
       expect(bridge.segments).toBe(1);

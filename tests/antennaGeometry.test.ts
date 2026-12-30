@@ -518,7 +518,6 @@ describe('buildSlopingVWires', () => {
     length: 20, // 10m per leg roughly
     height: 10,
     vAngle: 90, // Not used heavily in tests unless specifically checking geometry
-    legSlope: 0, // In Sloping V, the tips go to the ground and legSlope isn't actually used but is in SlopingVWiresParams
     frequency: 14.15,
     segments: 51,
     wireRadius: 0.001,

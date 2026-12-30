@@ -47,7 +47,6 @@ describe('Apex Feed and Geometry', () => {
     store.setLength(40); // 20m per leg
     store.setHeight(15);
     store.setVAngle(90);
-    store.setLegSlope(30);
 
     const input = selectSimulationInput(useAntennaStore.getState());
     const deck = buildNecCards(input);

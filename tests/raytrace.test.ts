@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { maxReturningFrequencyMHz, sampleProfile, traceFan, traceRay } from '../src/physics/ionosphere/raytrace';
-import { hopRangeKm } from '../src/physics/propagation';
+import { hopRangeKm } from './helpers/hopRange';
 
 const R = 6371;
 
