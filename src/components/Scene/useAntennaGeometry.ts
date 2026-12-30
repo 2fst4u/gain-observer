@@ -17,7 +17,6 @@ export interface AntennaWireProps {
   readonly feedlineOffset: number;
   readonly whipCounterpoise: boolean;
   readonly vAngle: number;
-  readonly legSlope: number;
   readonly frequency: number;
   readonly designFrequency: number;
   readonly groundId: string;
@@ -54,7 +53,6 @@ function useRenderedWires(props: AntennaWireProps): { rendered: RenderedWire[]; 
     feedlineLength,
     feedlineOffset,
     vAngle,
-    legSlope,
     frequency,
     designFrequency,
     groundId,
@@ -80,7 +78,6 @@ function useRenderedWires(props: AntennaWireProps): { rendered: RenderedWire[]; 
       feedlineLength,
       feedlineOffset,
       vAngle,
-      legSlope,
       frequency,
       designFrequency,
       groundId,
@@ -154,7 +151,6 @@ function useRenderedWires(props: AntennaWireProps): { rendered: RenderedWire[]; 
     feedlineLength,
     feedlineOffset,
     vAngle,
-    legSlope,
     frequency,
     designFrequency,
     groundId,

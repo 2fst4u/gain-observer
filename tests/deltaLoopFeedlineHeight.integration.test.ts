@@ -21,7 +21,6 @@ function makeState(mhz: number, height: number, feedlineId: string): Partial<Ant
     wireRadius: 0.001,
     segments: 21,
     vAngle: 180,
-    legSlope: 0,
     terminatingResistor: 0,
     feedlineId,
     feedlineLength: 10,

@@ -34,7 +34,6 @@ describe('AntennaWire', () => {
         transformerEnabled: false,
         terminatingResistor: 0,
         vAngle: 120,
-        legSlope: 0,
         frequency: 14.1,
       });
   });
@@ -52,7 +51,6 @@ describe('AntennaWire', () => {
         height={5}
         orientation="EW"
         vAngle={120}
-        legSlope={0}
         frequency={14.1}
         foldedDipoleAperture={0.1}
         designFrequency={14.1}
@@ -82,7 +80,6 @@ describe('AntennaWire', () => {
         transformerEnabled: false,
         terminatingResistor: 500, // Non-zero terminating resistor
         vAngle: 120,
-        legSlope: 0,
         frequency: 14.1,
       });
 
@@ -93,7 +90,6 @@ describe('AntennaWire', () => {
         height={10}
         orientation="EW"
         vAngle={120}
-        legSlope={0}
         frequency={14.1}
         foldedDipoleAperture={0.1}
         designFrequency={14.1}
@@ -120,7 +116,6 @@ describe('AntennaWire', () => {
         transformerEnabled: true,
         terminatingResistor: 0,
         vAngle: 120,
-        legSlope: 0,
         frequency: 14.1,
       });
 
@@ -131,7 +126,6 @@ describe('AntennaWire', () => {
         height={5}
         orientation="EW"
         vAngle={120}
-        legSlope={0}
         frequency={14.1}
         foldedDipoleAperture={0.1}
         designFrequency={14.1}

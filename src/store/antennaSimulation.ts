@@ -171,7 +171,7 @@ const FEEDLINE_GROUND_GAP_M = 0.1;
 export const MIN_REAL_GROUND_HEIGHT_M = wavelengthMeters(SWEEP_F_MIN_MHZ) * 0.001;
 
 export function buildWires(
-  state: Pick<AntennaState, 'antennaType' | 'length' | 'height' | 'orientation' | 'wireRadius' | 'segments' | 'frequency' | 'vAngle' | 'legSlope'> &
+  state: Pick<AntennaState, 'antennaType' | 'length' | 'height' | 'orientation' | 'wireRadius' | 'segments' | 'frequency' | 'vAngle'> &
     Partial<Pick<AntennaState, 'feedlineId' | 'feedlineLength' | 'feedlineOffset' | 'whipCounterpoise' | 'foldedDipoleAperture' | 'yagiReflectorRatio' | 'yagiDirectorRatio' | 'deltaFeed' | 'terminatingResistor' | 'designFrequency' | 'groundId'>>,
 ): Wire[] {
   const wires = buildWiresInternal(state);
@@ -212,7 +212,7 @@ function computeFeedlineShield(
 }
 
 function buildWiresInternal(
-  state: Pick<AntennaState, 'antennaType' | 'length' | 'height' | 'orientation' | 'wireRadius' | 'segments' | 'frequency' | 'vAngle' | 'legSlope'> &
+  state: Pick<AntennaState, 'antennaType' | 'length' | 'height' | 'orientation' | 'wireRadius' | 'segments' | 'frequency' | 'vAngle'> &
     Partial<Pick<AntennaState, 'feedlineId' | 'feedlineLength' | 'feedlineOffset' | 'whipCounterpoise' | 'foldedDipoleAperture' | 'yagiReflectorRatio' | 'yagiDirectorRatio' | 'deltaFeed' | 'terminatingResistor' | 'designFrequency' | 'groundId'>>,
 ): Wire[] {
   const h = state.height;

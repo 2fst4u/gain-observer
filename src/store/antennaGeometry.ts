@@ -226,16 +226,13 @@ export interface SlopingVWiresParams {
   segments: number;
   frequency: number;
   vAngle: number;
-  legSlope: number;
 }
 
 /**
  * Builds the wires for a Sloping V antenna.
  *
  * The sloping V's leg slope is **not user-configurable**: it is always set so
- * the tips rest at the ground floor (`SLOPING_V_MIN_TIP_Z_M`). The `legSlope`
- * field on the input is therefore ignored and retained only for state shape
- * compatibility.
+ * the tips rest at the ground floor (`SLOPING_V_MIN_TIP_Z_M`).
  *
  * Each leg uses **graded (tapered) segmentation**: the segment adjacent to the
  * apex matches the feed-bridge length, growing geometrically (×2 per step) up

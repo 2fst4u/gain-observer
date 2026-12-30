@@ -98,7 +98,6 @@ export interface ComparisonSnapshot {
   readonly wireRadius: number;
   readonly segments: number;
   readonly vAngle: number;
-  readonly legSlope: number;
   readonly foldedDipoleAperture: number;
   readonly yagiReflectorRatio: number;
   readonly yagiDirectorRatio: number;
@@ -133,7 +132,6 @@ export interface AntennaState {
   segments: number;
 
   vAngle: number;
-  legSlope: number;
   foldedDipoleAperture: number;
   /** Wire Yagi reflector length ÷ driven length; follows driven-length changes. */
   yagiReflectorRatio: number;
@@ -203,7 +201,6 @@ export interface AntennaState {
   setHeight(meters: number): void;
   setOrientation(o: Orientation): void;
   setVAngle(deg: number): void;
-  setLegSlope(deg: number): void;
   setFoldedDipoleAperture(meters: number): void;
   /** Set the Yagi reflector length; stored as a ratio of the driven element. */
   setYagiReflectorLength(meters: number): void;
@@ -295,7 +292,6 @@ function createComparisonSnapshot(state: AntennaState): ComparisonSnapshot | nul
     wireRadius: state.wireRadius,
     segments: state.segments,
     vAngle: state.vAngle,
-    legSlope: state.legSlope,
     foldedDipoleAperture: state.foldedDipoleAperture,
     yagiReflectorRatio: state.yagiReflectorRatio,
     yagiDirectorRatio: state.yagiDirectorRatio,
@@ -330,7 +326,6 @@ export const useAntennaStore = create<AntennaState>()(
       wireRadius: DEFAULT_WIRE_RADIUS_M,
       segments: 21,
       vAngle: 180,
-      legSlope: 0,
       foldedDipoleAperture: FOLDED_DIPOLE_DEFAULT_APERTURE_M,
       yagiReflectorRatio: YAGI_REFLECTOR_RATIO,
       yagiDirectorRatio: YAGI_DIRECTOR_RATIO,
@@ -409,42 +404,34 @@ export const useAntennaStore = create<AntennaState>()(
         }
         if (type === 'dipole' || type === 'yagi') {
           s.vAngle = 180;
-          s.legSlope = 0;
           s.terminatingResistor = 0;
         } else if (type === 'vertical-whip') {
           s.length = DEFAULT_WHIP_LENGTH_M;
           s.height = 0;
           s.vAngle = 180;
-          s.legSlope = 0;
           s.terminatingResistor = 0;
           s.whipCounterpoise = true;
         } else if (type === 'inverted-l') {
           if (s.height === 0) s.height = INITIAL_HEIGHT;
           s.vAngle = 180;
-          s.legSlope = 0;
           s.terminatingResistor = 0;
           s.whipCounterpoise = true;
         } else if (type === 'folded-dipole') {
           s.vAngle = 180;
-          s.legSlope = 0;
           s.terminatingResistor = 0;
         } else if (type === 'sloping-v') {
           s.vAngle = computeOptimalVAngleDeg(s.length, s.frequency, s.height);
-          s.legSlope = 0;
           if (s.terminatingResistor === 0) {
             s.terminatingResistor = SLOPING_V_DEFAULT_TERMINATION_OHMS;
           }
         } else if (type === 'inverted-v') {
           s.vAngle = 120;
-          s.legSlope = 0;
           s.terminatingResistor = 0;
         } else if (type === 'delta-loop') {
           s.vAngle = 180;
-          s.legSlope = 0;
           s.terminatingResistor = 0;
         } else if (type === 'terminated-delta') {
           s.vAngle = 180;
-          s.legSlope = 0;
           if (s.terminatingResistor === 0) {
             s.terminatingResistor = TERMINATED_DELTA_DEFAULT_TERMINATION_OHMS;
           }
@@ -522,11 +509,6 @@ export const useAntennaStore = create<AntennaState>()(
       setVAngle: (deg) => set((s) => {
         if (!Number.isFinite(deg)) return;
         s.vAngle = Math.max(10, Math.min(180, deg));
-      }),
-
-      setLegSlope: (deg) => set((s) => {
-        if (!Number.isFinite(deg)) return;
-        s.legSlope = Math.max(0, Math.min(90, deg));
       }),
 
       setFoldedDipoleAperture: (meters) => set((s) => {

@@ -17,7 +17,6 @@ describe("antennaStore selectors", () => {
         segments: 21,
         frequency: 7.1,
         vAngle: 180,
-        legSlope: 0,
         feedlineId: "none",
         feedlineLength: 0,
         feedlineOffset: 0,
@@ -47,7 +46,6 @@ describe("antennaStore selectors", () => {
         segments: 11,
         frequency: 7.1,
         vAngle: 180,
-        legSlope: 0,
         feedlineId: "none",
         feedlineLength: 0,
         feedlineOffset: 0,
@@ -71,7 +69,6 @@ describe("antennaStore selectors", () => {
         segments: 11,
         frequency: 7.1,
         vAngle: 180,
-        legSlope: 0,
         feedlineId: "none",
         feedlineLength: 0,
         feedlineOffset: 0,
@@ -98,7 +95,6 @@ describe("antennaStore selectors", () => {
         segments: 21,
         frequency: 7.1,
         vAngle: 180,
-        legSlope: 0,
         feedlineId: "rg58",
         feedlineLength: 8,
         feedlineOffset: 0,
@@ -134,7 +130,6 @@ describe("antennaStore selectors", () => {
         segments: 21,
         frequency: 7.1,
         vAngle: 180,
-        legSlope: 0,
         feedlineId: "rg58",
         feedlineLength: 8,
         feedlineOffset: 2, // 2 m east of centre
@@ -163,7 +158,6 @@ describe("antennaStore selectors", () => {
         segments: 21,
         frequency: 7.1,
         vAngle: 180,
-        legSlope: 0,
         feedlineId: "rg58",
         feedlineLength: 5,
         feedlineOffset: 999, // absurdly large
@@ -338,7 +332,6 @@ describe("antennaStore selectors", () => {
         segments: 21,
         frequency: 7.1,
         vAngle: 90,
-        legSlope: 30,
         feedlineId: "none",
       };
 
@@ -376,7 +369,7 @@ describe("antennaStore selectors", () => {
       // Max drop = 10 - 0.5 = 9.5.
       // maxSin = 9.5 / 39.95 ≈ 0.237.
       // maxSlope = asin(0.237) ≈ 13.7 deg.
-      // 30 deg > 13.7 deg, so it should be clamped to 0.5m tip height.
+      // The slope is always the maximum, which puts the tips at 0.5m.
       expect(leftTipWire.start[2]).toBeCloseTo(0.5, 5);
       expect(rightTipWire.end[2]).toBeCloseTo(0.5, 5);
     });
@@ -391,7 +384,6 @@ describe("antennaStore selectors", () => {
         segments: 21,
         frequency: 7.1,
         vAngle: 180,
-        legSlope: 45, // requested 45 deg
         feedlineId: "none",
       };
 
@@ -439,7 +431,6 @@ describe("antennaStore selectors", () => {
         length: 80,
         height: 10,
         vAngle: 90,
-        legSlope: 0,
         terminatingResistor: 0,
         feedlineId: "rg58",
         feedlineLength: 8,
@@ -563,7 +554,6 @@ describe("antennaStore actions", () => {
       expect(s.antennaType).toBe("dipole");
       expect(s.height).toBe(8);
       expect(s.vAngle).toBe(180);
-      expect(s.legSlope).toBe(0);
     });
 
     it("setAntennaType(sloping-v) preserves feedline cable/length but resets offset", () => {
@@ -621,7 +611,6 @@ describe("antennaStore actions", () => {
         3,
       );
       expect(useAntennaStore.getState().vAngle).toBe(180);
-      expect(useAntennaStore.getState().legSlope).toBe(0);
 
       store.setAntennaType("inverted-v");
       expect(useAntennaStore.getState().length).toBeCloseTo(
@@ -629,7 +618,6 @@ describe("antennaStore actions", () => {
         3,
       );
       expect(useAntennaStore.getState().vAngle).toBe(120);
-      expect(useAntennaStore.getState().legSlope).toBe(0);
 
       store.setAntennaType("delta-loop");
       expect(useAntennaStore.getState().length).toBeCloseTo(lambda, 3);
@@ -640,8 +628,6 @@ describe("antennaStore actions", () => {
       // V-angle from physics formula: cosV = (1 − 0.371λ/L) / cos(slope).
       // At h=8m, 7.1 MHz, 2λ total: V ≈ 100.6°.
       expect(useAntennaStore.getState().vAngle).toBeCloseTo(100.6, 1);
-      // legSlope is unused for sloping-V (slope is auto-computed); reset to 0.
-      expect(useAntennaStore.getState().legSlope).toBe(0);
     });
 
     it('setAntennaType("sloping-v") sets default terminatingResistor=300 when currently 0', () => {
@@ -755,16 +741,6 @@ describe("antennaStore actions", () => {
       expect(useAntennaStore.getState().vAngle).toBe(180);
       store.setVAngle(45);
       expect(useAntennaStore.getState().vAngle).toBe(45);
-    });
-
-    it("clamps legSlope to [0, 90]", () => {
-      const store = useAntennaStore.getState();
-      store.setLegSlope(-10);
-      expect(useAntennaStore.getState().legSlope).toBe(0);
-      store.setLegSlope(100);
-      expect(useAntennaStore.getState().legSlope).toBe(90);
-      store.setLegSlope(25);
-      expect(useAntennaStore.getState().legSlope).toBe(25);
     });
   });
 
@@ -942,7 +918,6 @@ describe("antennaStore actions", () => {
         antennaType: "sloping-v" as const,
         length: 80,
         height: 10,
-        legSlope: 15,
         vAngle: 90,
         terminatingResistor: 0, // no stubs; test focuses on excitation placement
         feedlineId: "none",
@@ -966,7 +941,6 @@ describe("antennaStore actions", () => {
       segments: 21,
       frequency: 7.1,
       vAngle: 120,
-      legSlope: 0,
     };
 
     it("places the apex at the specified height", () => {
@@ -1108,7 +1082,6 @@ describe("antennaStore actions", () => {
       segments: 21,
       frequency: 7.1,
       vAngle: 180,
-      legSlope: 0,
       terminatingResistor: 0,
     };
 
@@ -1268,7 +1241,6 @@ describe("antennaStore actions", () => {
             wireRadius: 0.001,
             segments: 21,
             vAngle: 180,
-            legSlope: 0,
             terminatingResistor: 0,
             feedlineId: "rg58",
             feedlineLength: 10,
@@ -1324,7 +1296,6 @@ describe("antennaStore actions", () => {
       segments: 21,
       frequency: 7.1,
       vAngle: 180,
-      legSlope: 0,
     };
 
     it("produces exactly one vertical wire tagged VERTICAL_WHIP_TAG", () => {
@@ -1452,7 +1423,6 @@ describe("antennaStore actions", () => {
       expect(s.height).toBe(0);
       // No V-angle / termination / slope state should leak into the whip.
       expect(s.vAngle).toBe(180);
-      expect(s.legSlope).toBe(0);
       expect(s.terminatingResistor).toBe(0);
     });
 

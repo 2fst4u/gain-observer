@@ -72,7 +72,7 @@ describe('Sloping V at 180° equals the inverted V it is', () => {
     store.setOrientation('NS'); store.setVAngle(180);
     const wires = buildSlopingVWires({
       length: LENGTH, height: HEIGHT, orientation: 'NS', wireRadius: 0.001,
-      segments: 21, frequency: FREQ, vAngle: 180, legSlope: 0,
+      segments: 21, frequency: FREQ, vAngle: 180,
     });
 
     const bridge = wires.find((w) => w.tag === FEED_BRIDGE_TAG)!;

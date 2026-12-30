@@ -9,7 +9,6 @@ describe('useAntennaGeometry', () => {
   beforeEach(() => {
     useAntennaStore.setState({
       vAngle: 120,
-      legSlope: 0,
       frequency: 14.1,
     });
   });
@@ -31,7 +30,6 @@ describe('useAntennaGeometry', () => {
       feedlineOffset: 0.5,
       whipCounterpoise: false,
       vAngle: 180,
-      legSlope: 0,
       frequency: 14.1,
       foldedDipoleAperture: 0.3,
       designFrequency: 14.1,
@@ -60,7 +58,6 @@ describe('useAntennaGeometry', () => {
       feedlineOffset: 0.5,
       whipCounterpoise: false,
       vAngle: 180,
-      legSlope: 0,
       frequency: 14.1,
       foldedDipoleAperture: 0.3,
       designFrequency: 14.1,
@@ -92,7 +89,6 @@ describe('useAntennaGeometry', () => {
           feedlineOffset: 0.5,
           whipCounterpoise: false,
           vAngle: 180,
-          legSlope: 0,
           frequency: 7.1,
           foldedDipoleAperture: 0.3,
           designFrequency: 7.1,
@@ -125,7 +121,6 @@ describe('useAntennaGeometry', () => {
       feedlineOffset: 0.5,
       whipCounterpoise: false,
       vAngle: 180,
-      legSlope: 0,
       frequency: 14.1,
       foldedDipoleAperture: 0.3,
       designFrequency: 14.1,
@@ -152,7 +147,6 @@ describe('useAntennaGeometry', () => {
       feedlineOffset: 0,
       whipCounterpoise: true,
       vAngle: 180,
-      legSlope: 0,
       frequency: 14.1,
       foldedDipoleAperture: 0.3,
       designFrequency: 14.1,
@@ -179,7 +173,6 @@ describe('useAntennaGeometry', () => {
       feedlineOffset: 0,
       whipCounterpoise: false,
       vAngle: 180,
-      legSlope: 0,
       frequency: 14.1,
       foldedDipoleAperture: 0.3,
       designFrequency: 14.1,
@@ -194,7 +187,7 @@ describe('useAntennaGeometry', () => {
   const wireProps: AntennaWireProps = {
     type: 'vertical-whip', length: 5, height: 0, orientation: 'EW', wireRadius: 0.001,
     segments: 11, feedlineId: 'none', feedlineLength: 0, feedlineOffset: 0,
-    whipCounterpoise: true, vAngle: 120, legSlope: 0, frequency: 7.1,
+    whipCounterpoise: true, vAngle: 120, frequency: 7.1,
     designFrequency: 7.1, groundId: 'free', terminatingResistor: 0,
     transformerEnabled: false, foldedDipoleAperture: 0.1,
   };

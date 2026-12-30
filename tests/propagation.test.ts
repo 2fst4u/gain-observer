@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { HALF_POWER_DB, halfPowerElevationSpan, hopRangeKm, predictPropagation, rayAt, refinePeakElevation, traceIonosphere } from '../src/physics/propagation';
+import { HALF_POWER_DB, halfPowerElevationSpan, predictPropagation, rayAt, refinePeakElevation, traceIonosphere } from '../src/physics/propagation';
+import { hopRangeKm } from './helpers/hopRange';
 import { makeLayerParameters } from './helpers/factories';
 import type { GainPattern } from '../src/physics/types';
 

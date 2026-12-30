@@ -17,7 +17,6 @@ function foldedAntennaWires(overrides: Partial<Parameters<typeof buildWires>[0]>
     segments: 21,
     frequency: FREQ,
     vAngle: 180,
-    legSlope: 0,
     foldedDipoleAperture: APERTURE,
     terminatingResistor: 0,
     ...overrides,
