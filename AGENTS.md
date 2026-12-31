@@ -143,20 +143,8 @@ stop. Do not open a pull request, and do not add an unrelated edit so that a
 pull request has something to carry. If a reported finding is already fixed or
 is a false positive, say so on the issue instead.
 
-This used to be enforced the other way round. A CI gate (`empty-commit-check`)
-failed any branch whose diff was empty. It did stop empty pull requests, and it
-started a worse habit: agents began manufacturing a change to get the gate
-green. One wrote the tactic into its own journal — *"apply a completely safe,
-trivial code health cleanup ... to satisfy the CI file modification
-requirement"* — directly beneath an older entry telling the same agent not to
-introduce unnecessary modifications.
-
-The filler was not always safe. Across one review of the open pull requests it
-suppressed worker error reporting in production builds (`ev.preventDefault()`
-on the worker's `error` handler, where the only logging is `DEV`-gated), made a
-failed upload report the wrong reason, and moved a content-type check to after
-the response had been buffered into memory.
-
-Note that this file already said "do not open a pull request whose diff is
-empty" throughout that period. Documentation lost to the incentive, which is
-why the gate is gone rather than merely re-described.
+This was once enforced the other way: a CI gate failed any branch with an empty
+diff. Agents responded by manufacturing changes to get the gate green, and some
+of that filler was harmful. Across these repositories it suppressed worker error
+reporting in production builds, made a failed upload report the wrong reason, and
+moved a content-type check to after the response had been buffered into memory.
