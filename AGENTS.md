@@ -25,6 +25,16 @@ Wasm binary. It needs Emscripten (`emcc`) on the `PATH`, and it refuses to build
 until `nec2-build/nec2c-src/` and a verified `nec2-build/source-manifest.json`
 exist. Neither is in the repository; see `nec2-build/PROVENANCE.md`.
 
+`.github/workflows/lighthouse.yml` runs Lighthouse on every pull request to
+`main` against `npm run build`'s `dist/` (mobile, three runs, median). Scores
+and Core Web Vitals go to the job summary and the HTML reports to the
+`lighthouse-reports` artifact. Thresholds are in `lighthouserc.json`:
+accessibility and SEO fail the check, performance and best practices only warn
+because runner timings are noisy. To reproduce it, run `npm run build`, then
+`npx @lhci/cli@0.18.0 collect` and `npx @lhci/cli@0.18.0 assert`. A failing
+accessibility or SEO score is this pull request's to fix; do not lower a
+threshold unless the user decides to.
+
 **Do not add setup or build instructions to `README.md`.** This is a hosted
 application; the README is for someone deciding whether to use
 www.gain.observer, not for someone configuring a checkout. The README used to
