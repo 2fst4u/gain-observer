@@ -62,7 +62,7 @@ without a feedline, is below.
 | Inverted-L | 35.1 − j34.4 | 34.7 − j32.8 | −0.45 → −0.40 |
 | Vertical whip | 17.0 − j71.4 | 16.4 − j67.4 | −0.11 → 0.04 |
 | Terminated delta | 900.6 − j244.1 | 853.0 − j264.8 | −4.95 → −4.89 |
-| Sloping-V | 664.8 − j334.4 | 656.0 − j239.9 | −1.48 → −1.45 |
+| Sloping-V (different termination, below) | 664.8 − j334.4 | 667.5 − j79.3 | −1.48 → −1.22 |
 
 The engines agree closely on straight, evenly divided wires and differ most
 where wires meet at an angle or change segment length abruptly.
@@ -76,9 +76,16 @@ and tripling every wire's segments moves its impedance by under 2 Ω and its gai
 by under 0.1 dB (`averageGainTest.integration.test.ts`). The rejection was
 removed and that antenna's choke is on by default.
 
+The sloping-V's resistors now connect to earth through a ground wire at each tip.
+NEC-2 could not connect a wire to real soil, so eight elevated radials under each
+tip stood in for the earth; they are gone. momwire can also model a buried stake,
+but declines two stakes as far apart as these tips. Where it did solve them,
+peak gain was within 0.1 dB of the bonded wire.
+
 momwire is slower. In the built app, a height change typically shows its result
 in 0.4 to 0.7 s, against 0.3 to 0.45 s with NEC-2; the folded dipole takes 4.3 s
-against 1.6 s. The first solve after choosing some antennas over real ground is
-slower again: about 1.4 s for the inverted-V, 2.7 s for the vertical whip and
-5.8 s for the sloping-V, against about 0.4 s. Later sloping-V height changes take
-about 1.7 s. These are single runs on a 4-core machine.
+against 1.6 s. The first solve over real ground is slower again for antennas with
+long or low wires: about 1.4 s for the inverted-V, 2.7 s for the vertical whip
+and 8 s for the sloping-V, against about 0.4 s. The worst cases are over sea
+water at 7.1 MHz, where every new frequency takes 18 s for the sloping-V and 28 s
+for the vertical whip. These are single runs on a 4-core machine.

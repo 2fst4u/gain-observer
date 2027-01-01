@@ -15,9 +15,6 @@ import {
   findFeedlinePreset,
   feedlineLossDb,
   FEED_BRIDGE_LENGTH_M,
-  SLOPING_V_COUNTERPOISE_RADIALS,
-  SLOPING_V_COUNTERPOISE_LENGTH_WL,
-  slopingVTerminationHubZ,
   wavelengthMeters,
   FOLDED_DIPOLE_DEFAULT_APERTURE_M,
   FOLDED_DIPOLE_FEED_R_OHMS,
@@ -34,8 +31,6 @@ import {
   FEEDLINE_SHIELD_TAG,
   SLOPING_V_LEFT_STUB_TAG,
   SLOPING_V_RIGHT_STUB_TAG,
-  SLOPING_V_LEFT_COUNTERPOISE_TAG,
-  SLOPING_V_RIGHT_COUNTERPOISE_TAG,
   TERMINATED_DELTA_LEFT_BASE_TAG,
   TERMINATED_DELTA_RIGHT_BASE_TAG,
   TERMINATED_DELTA_BRIDGE_TAG,
@@ -56,7 +51,6 @@ import {
   buildYagiWires,
   deltaLoopBaseZ,
   buildFeedlineShieldWires,
-  SEGS_PER_WAVELENGTH,
 } from './antennaGeometry';
 import type { AntennaState } from './antennaStore';
 
@@ -194,7 +188,7 @@ export function buildWires(
   return wires;
 }
 
-/** Complete physical geometry, including terminating bridges, stubs and radials. */
+/** Complete physical geometry, including terminating bridges, ground wires and radials. */
 export function buildPhysicalWires(state: Parameters<typeof buildWires>[0]): Wire[] {
   const wires = buildWires(state);
   const termination = buildTerminationElements({ ...state, terminatingResistor: state.terminatingResistor ?? 0 }, wires);
@@ -482,96 +476,20 @@ function findSlopingVLegTips(wires: Wire[]): {
   };
 }
 
-function createSlopingVStubsAndLoads(
-  leftTip: Wire['start'],
-  rightTip: Wire['end'],
-  hubZ: number,
-  radius: number,
-  R: number,
-) {
-  const stubWires: Wire[] = [
-    {
-      start: leftTip,
-      end: [leftTip[0], leftTip[1], hubZ],
-      radius,
-      segments: 1,
-      tag: SLOPING_V_LEFT_STUB_TAG,
-    },
-    {
-      start: rightTip,
-      end: [rightTip[0], rightTip[1], hubZ],
-      radius,
-      segments: 1,
-      tag: SLOPING_V_RIGHT_STUB_TAG,
-    },
-  ];
-
-  const stubLoads: SegmentLoad[] = [
-    { type: 4, wireTag: SLOPING_V_LEFT_STUB_TAG, segmentStart: 1, segmentEnd: 1, param1: R, param2: 0 },
-    { type: 4, wireTag: SLOPING_V_RIGHT_STUB_TAG, segmentStart: 1, segmentEnd: 1, param1: R, param2: 0 },
-  ];
-
-  return { stubWires, stubLoads };
-}
-
-function createSlopingVCounterpoises(
-  leftTip: Wire['start'],
-  rightTip: Wire['end'],
-  hubZ: number,
-  radius: number,
-  designFrequency: number,
-  operatingFrequency: number,
-): Wire[] {
-  const counterpoiseWires: Wire[] = [];
-
-  const lambda = wavelengthMeters(designFrequency);
-  const dx = leftTip[0] - rightTip[0];
-  const dy = leftTip[1] - rightTip[1];
-  const tipSeparation = Math.sqrt(dx * dx + dy * dy);
-  const radialLength = Math.min(
-    lambda * SLOPING_V_COUNTERPOISE_LENGTH_WL,
-    Math.max(0.1, tipSeparation * 0.4),
-  );
-  const radialSegments = Math.max(1, Math.ceil(radialLength / (wavelengthMeters(operatingFrequency) / SEGS_PER_WAVELENGTH)));
-
-  const hubs: Array<[[number, number, number], number]> = [
-    [[leftTip[0], leftTip[1], hubZ], SLOPING_V_LEFT_COUNTERPOISE_TAG],
-    [[rightTip[0], rightTip[1], hubZ], SLOPING_V_RIGHT_COUNTERPOISE_TAG],
-  ];
-
-  for (let h = 0; h < hubs.length; h++) {
-    const hub = hubs[h]![0];
-    const tag = hubs[h]![1];
-    for (let i = 0; i < SLOPING_V_COUNTERPOISE_RADIALS; i++) {
-      const angle = (2 * Math.PI * i) / SLOPING_V_COUNTERPOISE_RADIALS + Math.PI / SLOPING_V_COUNTERPOISE_RADIALS;
-      counterpoiseWires.push({
-        start: hub,
-        end: [
-          hub[0] + radialLength * Math.cos(angle),
-          hub[1] + radialLength * Math.sin(angle),
-          hubZ,
-        ],
-        radius,
-        segments: radialSegments,
-        tag,
-      });
-    }
-  }
-
-  return counterpoiseWires;
-}
-
-function buildSlopingVTermination(R: number, radius: number, designFrequency: number, frequency: number, minimumHeight: number, wires: Wire[]) {
+/**
+ * A ground wire from each leg tip down to the earth, with the terminating
+ * resistor in it. The wire ends at z = 0, which the solver treats as bonded to
+ * the soil: a good earth stake, with no resistance of its own.
+ */
+function buildSlopingVTermination(R: number, radius: number, wires: Wire[]) {
   const { leftTip, rightTip } = findSlopingVLegTips(wires);
-  const hubZ = Math.max(minimumHeight, slopingVTerminationHubZ(designFrequency, Math.min(leftTip[2], rightTip[2])));
-
-  const { stubWires, stubLoads } = createSlopingVStubsAndLoads(leftTip, rightTip, hubZ, radius, R);
-  const counterpoiseWires = createSlopingVCounterpoises(leftTip, rightTip, hubZ, radius, designFrequency, frequency);
-
-  return {
-    extraWires: [...stubWires, ...counterpoiseWires],
-    loads: stubLoads,
-  };
+  const extraWires: Wire[] = [];
+  const loads: SegmentLoad[] = [];
+  for (const [tip, tag] of [[leftTip, SLOPING_V_LEFT_STUB_TAG], [rightTip, SLOPING_V_RIGHT_STUB_TAG]] as const) {
+    extraWires.push({ start: tip, end: [tip[0], tip[1], 0], radius, segments: 1, tag });
+    loads.push({ type: 4, wireTag: tag, segmentStart: 1, segmentEnd: 1, param1: R, param2: 0 });
+  }
+  return { extraWires, loads };
 }
 
 function buildTerminatedDeltaTermination(R: number, radius: number, wires: Wire[]) {
@@ -642,8 +560,8 @@ function buildFoldedDipoleTermination(R: number, radius: number, wires: Wire[]) 
 }
 
 function buildTerminationElements(
-  state: Pick<AntennaState, 'antennaType' | 'terminatingResistor' | 'wireRadius' | 'frequency'> &
-    Partial<Pick<AntennaState, 'designFrequency' | 'groundId' | 'height'>>,
+  state: Pick<AntennaState, 'antennaType' | 'terminatingResistor' | 'wireRadius'> &
+    Partial<Pick<AntennaState, 'groundId' | 'height'>>,
   wires: Wire[],
 ) {
   const extraWires: Wire[] = [];
@@ -652,9 +570,9 @@ function buildTerminationElements(
   if (state.terminatingResistor > 0) {
     switch (state.antennaType) {
       case 'sloping-v': {
-        const minimumHeight = (state.height ?? 0) > 0 && state.groundId && state.groundId !== 'free' && state.groundId !== 'perfect'
-          ? MIN_REAL_GROUND_HEIGHT_M : 0;
-        const { extraWires: ew, loads: l } = buildSlopingVTermination(state.terminatingResistor, state.wireRadius, state.designFrequency ?? state.frequency, state.frequency, minimumHeight, wires);
+        // Free space has no earth to terminate into.
+        if (state.groundId === 'free' || (state.height ?? 1) <= 0) break;
+        const { extraWires: ew, loads: l } = buildSlopingVTermination(state.terminatingResistor, state.wireRadius, wires);
         extraWires.push(...ew);
         loads.push(...l);
         break;

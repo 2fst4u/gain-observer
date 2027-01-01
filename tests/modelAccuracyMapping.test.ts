@@ -4,7 +4,6 @@ import { selectSimulationInput, selectAtuConfig, isFeedlineActive, buildPhysical
 import { feedlineLossDb, findFeedlinePreset } from '../src/physics/constants';
 import {
   INVERTED_L_RADIAL_TAG, VERTICAL_WHIP_RADIAL_TAG,
-  SLOPING_V_LEFT_COUNTERPOISE_TAG, SLOPING_V_RIGHT_COUNTERPOISE_TAG,
 } from '../src/physics/tags';
 
 describe('physical model mapping', () => {
@@ -47,15 +46,14 @@ describe('physical model mapping', () => {
     expect(buildPhysicalWires(state)).toEqual(selectSimulationInput(state).wires);
   });
 
-  it.each(['vertical-whip', 'inverted-l', 'sloping-v'] as const)('holds %s radial dimensions and height fixed when changing frequency', (antennaType) => {
+  it.each(['vertical-whip', 'inverted-l'] as const)('holds %s radial dimensions and height fixed when changing frequency', (antennaType) => {
     const state = {
       ...useAntennaStore.getState(), antennaType, designFrequency: 7.1,
-      frequency: 7.1, length: antennaType === 'sloping-v' ? 84 : 20,
-      height: antennaType === 'sloping-v' ? 15 : 0,
+      frequency: 7.1, length: 20, height: 0,
       groundId: 'pastoral', whipCounterpoise: true,
-      feedlineId: 'none', terminatingResistor: antennaType === 'sloping-v' ? 500 : 0,
+      feedlineId: 'none', terminatingResistor: 0,
     };
-    const radialTags = new Set([INVERTED_L_RADIAL_TAG, VERTICAL_WHIP_RADIAL_TAG, SLOPING_V_LEFT_COUNTERPOISE_TAG, SLOPING_V_RIGHT_COUNTERPOISE_TAG]);
+    const radialTags = new Set([INVERTED_L_RADIAL_TAG, VERTICAL_WHIP_RADIAL_TAG]);
     const radialGeometry = (frequency: number) => selectSimulationInput({ ...state, frequency }).wires
       .filter((wire) => wire.tag !== undefined && radialTags.has(wire.tag))
       .map((wire) => ({ start: wire.start, end: wire.end }));

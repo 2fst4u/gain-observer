@@ -351,7 +351,7 @@ describe('GeometryControl', () => {
 
     render(<GeometryControl />);
 
-    expect(screen.getByText(/400 Ω resistors at each tip \(to ground\)/i)).toBeTruthy();
+    expect(screen.getByText(/400 Ω resistor at each tip, in a ground wire/i)).toBeTruthy();
   });
 
   it('renders termination hint for terminated-delta with non-zero terminating resistor', () => {

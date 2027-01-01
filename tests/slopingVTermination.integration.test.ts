@@ -1,17 +1,9 @@
 // Integration test: real engine vs. the sloping-V termination.
 //
-// These assertions exist because the termination was, for a time, purely
-// decorative. The stub ran from each leg tip down to 1 cm above ground and
-// carried the LD-4 resistor, which *looks* like a tip-to-earth termination
-// and passes every structural check — the stub wires are there, the LD cards
-// are there, on the right tags, with the right resistance. It absorbed 0.9 %
-// of the input power. The model keeps every wire above real
-// ground, so the stub end was an open circuit and the resistor sat in series
-// with its own end capacitance.
-//
-// Nothing in the deck's *shape* can catch that. Only running the solver and
-// asking whether the resistor does any work can, which is what these tests
-// do: the deck is not the physics.
+// Each leg tip is connected to earth through a resistor in a ground wire. A deck
+// can have that wire, resistor and tag all correct and still not terminate
+// anything: a wire that stops just above the soil is an open circuit. Only
+// running the solver and asking whether the resistor does any work shows that.
 import { describe, expect, it, beforeAll } from 'vitest';
 import { MomwireEngine } from '../src/physics/momwireEngine';
 import { useAntennaStore, selectSimulationInput } from '../src/store/antennaStore';
@@ -57,16 +49,16 @@ describe('Sloping V — termination actually terminates', () => {
   it('the terminating resistor absorbs a large share of the input power', async () => {
     const r = await run(500);
     // A travelling-wave antenna pays for its bandwidth in the termination.
-    // The broken stub-only model sat at 98.5 % here.
+    // An unconnected ground wire would leave this near 98 %.
     expect(r.efficiency).toBeDefined();
     expect(r.efficiency!).toBeLessThan(0.8);
     expect(r.efficiency!).toBeGreaterThan(0.05);
   }, 60_000);
 
-  it('the counterpoise alone absorbs nothing — the resistor does the work', async () => {
+  it('the earth connection alone is not booked as loss — the resistor does the work', async () => {
     // Same geometry, LD cards stripped. If efficiency stays near 100 % here
     // but drops with the resistor fitted, the loss is genuinely in the
-    // termination and not in the modelling scaffolding around it.
+    // resistor and not in the ground wire.
     const terminated = input(500);
     const withoutLoads: SimulationInput = { ...terminated, loads: [] };
     const r = await engine.simulate(withoutLoads);
@@ -98,12 +90,9 @@ describe('Sloping V — termination actually terminates', () => {
     expect(matched).toBeLessThan(tooHigh);
   }, 120_000);
 
-  it('extreme geometries still solve with the counterpoise fitted', async () => {
-    // The radial screens are capped at 40 % of the tip separation so they
-    // cannot overlap, which NEC would reject. The tightest V (10°) at the
-    // bottom of the band is the case that would breach it, and a mast low
-    // enough to put the tips almost on the ground is the case that would
-    // push the hub above the tip it hangs from.
+  it('extreme geometries still solve with the termination fitted', async () => {
+    // A very narrow V brings the two earth connections close together, and a
+    // mast barely above the tips leaves almost no slope.
     const cases: Array<[number, number, number, number]> = [
       // frequency, length, height, vAngle
       [1.8, 20, 3, 10],

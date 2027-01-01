@@ -4,7 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { FOLDED_DIPOLE_FEED_R_OHMS } from '../../../physics/constants';
 import { calculateTfdZ0 } from '../../../physics/transmissionLine';
 
-function getTerminationHint(antennaType: AntennaType, terminatingResistor: number, tfdZ0: number): string {
+function getTerminationHint(antennaType: AntennaType, terminatingResistor: number, tfdZ0: number, freeSpace: boolean): string {
   if (terminatingResistor === 0) {
     if (antennaType === 'folded-dipole') {
       return 'Unterminated: a classic folded dipole — ~300 Ω feedpoint, narrowband, same gain and pattern as a plain dipole. Add a resistor for a broadband terminated folded dipole (T2FD); the recommended 300 Ω costs 3 dB, the least you can pay for broadband behaviour. Use the Match button in the Transformer section below to apply the suggested ratio.';
@@ -12,8 +12,12 @@ function getTerminationHint(antennaType: AntennaType, terminatingResistor: numbe
     return 'Unterminated: travelling wave reflects, creating a standing-wave pattern. Use this mode to check whether the antenna structure resonates at the design frequency.';
   }
 
+  if (antennaType === 'sloping-v' && freeSpace) {
+    return 'Free space has no earth to connect the resistors to, so the legs are modelled unterminated. Choose a ground type to use them.';
+  }
+
   if (antennaType === 'sloping-v') {
-    return `${terminatingResistor} Ω resistors at each tip (to ground). Click Off to remove termination and inspect resonance. Affects gain, directivity, front/back ratio, feedpoint impedance, realized gain, and termination loss. Lower SWR alone does not indicate the best design point.`;
+    return `${terminatingResistor} Ω resistor at each tip, in a ground wire bonded to the earth. A real earth stake's own resistance adds to this value. Click Off to remove termination and inspect resonance. Affects gain, directivity, front/back ratio, feedpoint impedance, realized gain, and termination loss. Lower SWR alone does not indicate the best design point.`;
   }
 
   if (antennaType === 'folded-dipole') {
@@ -31,6 +35,7 @@ export function TerminationControl() {
     setTerminatingResistor,
     foldedDipoleAperture,
     wireRadius,
+    freeSpace,
   } = useAntennaStore(
     useShallow((s) => ({
       antennaType: s.antennaType,
@@ -38,6 +43,7 @@ export function TerminationControl() {
       setTerminatingResistor: s.setTerminatingResistor,
       foldedDipoleAperture: s.antennaType === 'folded-dipole' ? s.foldedDipoleAperture : 0,
       wireRadius: s.antennaType === 'folded-dipole' ? s.wireRadius : 0,
+      freeSpace: s.groundId === 'free' || s.height <= 0,
     }))
   );
 
@@ -89,7 +95,7 @@ export function TerminationControl() {
         </button>
       </div>
       <div id="terminating-resistor-hint" aria-live="polite" style={{ marginTop: 6, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.4 }}>
-        {getTerminationHint(antennaType, terminatingResistor, tfdZ0)}
+        {getTerminationHint(antennaType, terminatingResistor, tfdZ0, freeSpace)}
       </div>
     </>
   );

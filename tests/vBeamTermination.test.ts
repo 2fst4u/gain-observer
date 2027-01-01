@@ -4,13 +4,9 @@ import { buildNecCards } from '../src/physics/necCard';
 import {
   getNecLines,
   parseLdLine,
-  expectNoGroundTouchingWires,
   expectExcitation,
 } from './necInspect';
-import { slopingVTerminationHubZ, SLOPING_V_COUNTERPOISE_RADIALS, SLOPING_V_COUNTERPOISE_LENGTH_WL, wavelengthMeters } from '../src/physics/constants';
-import { buildWires } from '../src/store/antennaStore';
-import { MIN_REAL_GROUND_HEIGHT_M } from '../src/store/antennaSimulation';
-import { LEFT_LEG_TAG, RIGHT_LEG_TAG, FEED_BRIDGE_TAG, SLOPING_V_LEFT_STUB_TAG, SLOPING_V_RIGHT_STUB_TAG, SLOPING_V_LEFT_COUNTERPOISE_TAG, SLOPING_V_RIGHT_COUNTERPOISE_TAG } from '../src/physics/tags';
+import { LEFT_LEG_TAG, RIGHT_LEG_TAG, FEED_BRIDGE_TAG, SLOPING_V_LEFT_STUB_TAG, SLOPING_V_RIGHT_STUB_TAG } from '../src/physics/tags';
 
 function setupSlopingV(terminatingResistor?: number) {
   const store = useAntennaStore.getState();
@@ -27,8 +23,8 @@ function setupSlopingV(terminatingResistor?: number) {
 
 /**
  * Sloping-V termination: LD type-4 on SLOPING_V_LEFT_STUB_TAG or
- * SLOPING_V_RIGHT_STUB_TAG (resistance in the near-ground stub wire that
- * models the physical tip-to-earth resistor).
+ * SLOPING_V_RIGHT_STUB_TAG (the resistor in the
+ * ground wire from each tip).
  */
 function getSlopingVTermLdLines(deck: string): string[] {
   return getNecLines(deck, 'LD').filter((line) => {
@@ -42,7 +38,7 @@ describe('V-antenna termination topology', () => {
     useAntennaStore.getState().setTerminatingResistor(0);
   });
 
-  // ─── Sloping-V (stub wires to near-ground, LD on stubs) ───────────────────
+  // ─── Sloping-V (ground wires, LD in each) ───────────────────
 
   it('sloping-v: no stub wires and no termination LD when unterminated', () => {
     setupSlopingV(0);
@@ -63,7 +59,7 @@ describe('V-antenna termination topology', () => {
     expect(input.wires.find((w) => w.tag === SLOPING_V_RIGHT_STUB_TAG)).toBeDefined();
   });
 
-  it('sloping-v: stub wires are vertical, starting at each leg tip, ending near ground', () => {
+  it('sloping-v: stub wires are vertical, starting at each leg tip, ending at the ground', () => {
     setupSlopingV(800);
     const input = selectSimulationInput(useAntennaStore.getState());
 
@@ -86,12 +82,9 @@ describe('V-antenna termination topology', () => {
     expect(rightStub.start[1]).toBeCloseTo(rightLegTip[1], 6);
     expect(rightStub.start[2]).toBeCloseTo(rightLegTip[2], 6);
 
-    // Fixed physical lift is valid throughout the supported frequency sweep.
-    const hubZ = Math.max(MIN_REAL_GROUND_HEIGHT_M, slopingVTerminationHubZ(7.1, leftLegTip[2]));
-    expect(hubZ).toBeGreaterThan(0);
-    expect(hubZ).toBeLessThan(leftLegTip[2]);
-    expect(leftStub.end[2]).toBeCloseTo(hubZ, 6);
-    expect(rightStub.end[2]).toBeCloseTo(hubZ, 6);
+    // Each ends on the earth itself, which is what bonds it.
+    expect(leftStub.end[2]).toBe(0);
+    expect(rightStub.end[2]).toBe(0);
 
     // Stubs are vertical (XY coords unchanged)
     expect(leftStub.end[0]).toBeCloseTo(leftStub.start[0], 6);
@@ -100,90 +93,21 @@ describe('V-antenna termination topology', () => {
     expect(rightStub.end[1]).toBeCloseTo(rightStub.start[1], 6);
   });
 
-  // ─── Termination counterpoise (earth-connection stand-in) ───────────
-  //
-  // The model keeps every wire above real ground, so a stub that
-  // just ends near the earth is an open circuit and the terminating resistor
-  // conducts almost nothing. A small radial screen at the hub gives the
-  // termination current the return path the real earth stake provides. See
-  // `slopingVTermination.integration.test.ts` for the physics side of this;
-  // these tests only pin the geometry.
-
-  it('sloping-v: a radial screen is fitted under each tip when terminated', () => {
-    setupSlopingV(500);
-    const input = selectSimulationInput(useAntennaStore.getState());
-    const left = input.wires.filter((w) => w.tag === SLOPING_V_LEFT_COUNTERPOISE_TAG);
-    const right = input.wires.filter((w) => w.tag === SLOPING_V_RIGHT_COUNTERPOISE_TAG);
-    expect(left).toHaveLength(SLOPING_V_COUNTERPOISE_RADIALS);
-    expect(right).toHaveLength(SLOPING_V_COUNTERPOISE_RADIALS);
-
-    // Every radial is horizontal, and starts at the hub its stub ends on.
-    const leftStub = input.wires.find((w) => w.tag === SLOPING_V_LEFT_STUB_TAG)!;
-    for (const radial of left) {
-      expect(radial.start[0]).toBeCloseTo(leftStub.end[0], 6);
-      expect(radial.start[1]).toBeCloseTo(leftStub.end[1], 6);
-      expect(radial.start[2]).toBeCloseTo(leftStub.end[2], 6);
-      expect(radial.end[2]).toBeCloseTo(leftStub.end[2], 6);
-    }
-  });
-
-  it('sloping-v: no counterpoise when unterminated', () => {
+  it('sloping-v: the ground wires are the only wires termination adds', () => {
     setupSlopingV(0);
-    const input = selectSimulationInput(useAntennaStore.getState());
-    expect(input.wires.find((w) => w.tag === SLOPING_V_LEFT_COUNTERPOISE_TAG)).toBeUndefined();
-    expect(input.wires.find((w) => w.tag === SLOPING_V_RIGHT_COUNTERPOISE_TAG)).toBeUndefined();
-  });
-
-  it('sloping-v: the counterpoise is never drawn in the 3D scene', () => {
-    // It models the dirt the resistor is bonded to, not hardware anyone
-    // erects, so the scene must show the stub and resistor and nothing else.
-    // The scene builds its wires from buildWires(); the termination network
-    // is added later, in selectSimulationInput().
+    const open = selectSimulationInput(useAntennaStore.getState()).wires;
     setupSlopingV(500);
-    const state = useAntennaStore.getState();
-    const scene = buildWires(state);
-    for (const tag of [SLOPING_V_LEFT_COUNTERPOISE_TAG, SLOPING_V_RIGHT_COUNTERPOISE_TAG]) {
-      expect(scene.find((w) => w.tag === tag)).toBeUndefined();
-    }
-    // ...and it really is in the simulation deck, so this is a rendering
-    // choice rather than the wires having quietly gone missing.
-    const input = selectSimulationInput(state);
-    expect(input.wires.filter((w) => w.tag === SLOPING_V_LEFT_COUNTERPOISE_TAG).length)
-      .toBe(SLOPING_V_COUNTERPOISE_RADIALS);
+    const terminated = selectSimulationInput(useAntennaStore.getState()).wires;
+    expect(terminated.slice(0, open.length)).toEqual(open);
+    expect(terminated.slice(open.length).map((w) => w.tag)).toEqual([SLOPING_V_LEFT_STUB_TAG, SLOPING_V_RIGHT_STUB_TAG]);
   });
 
-  it('sloping-v: the two radial screens never grow into one another', () => {
-    // Overlapping wires are a NEC geometry error. Radial length is capped at
-    // 40 % of the tip separation so opposing radials close at most 80 % of
-    // the gap. A narrow V low in the band is the case that would breach it.
-    for (const [frequency, length, vAngle] of [[1.8, 40, 20], [1.8, 120, 30], [7.1, 84, 90], [28, 84, 120]] as const) {
-      const store = useAntennaStore.getState();
-      store.setAntennaType('sloping-v');
-      store.setFeedline('none');
-      store.setFrequency(frequency);
-      store.setLength(length);
-      store.setHeight(15);
-      store.setVAngle(vAngle);
-      store.setTerminatingResistor(500);
-      const input = selectSimulationInput(useAntennaStore.getState());
-
-      const leftStub = input.wires.find((w) => w.tag === SLOPING_V_LEFT_STUB_TAG)!;
-      const rightStub = input.wires.find((w) => w.tag === SLOPING_V_RIGHT_STUB_TAG)!;
-      const separation = Math.hypot(
-        leftStub.end[0] - rightStub.end[0],
-        leftStub.end[1] - rightStub.end[1],
-      );
-      const radials = input.wires.filter(
-        (w) => w.tag === SLOPING_V_LEFT_COUNTERPOISE_TAG || w.tag === SLOPING_V_RIGHT_COUNTERPOISE_TAG,
-      );
-      expect(radials.length).toBeGreaterThan(0);
-      for (const radial of radials) {
-        const reach = Math.hypot(radial.end[0] - radial.start[0], radial.end[1] - radial.start[1]);
-        expect(reach).toBeLessThanOrEqual(separation * 0.4 + 1e-9);
-        // Never longer than the design-frequency screen either.
-        expect(reach).toBeLessThanOrEqual(wavelengthMeters(frequency) * SLOPING_V_COUNTERPOISE_LENGTH_WL + 1e-9);
-      }
-    }
+  it('sloping-v: no termination in free space, where there is no earth', () => {
+    setupSlopingV(500);
+    const state = { ...useAntennaStore.getState(), groundId: 'free' };
+    const input = selectSimulationInput(state);
+    expect(input.wires.some((w) => w.tag === SLOPING_V_LEFT_STUB_TAG || w.tag === SLOPING_V_RIGHT_STUB_TAG)).toBe(false);
+    expect(input.loads).toBeUndefined();
   });
 
   it('sloping-v: LD resistance on stub equals terminatingResistor', () => {
@@ -222,11 +146,6 @@ describe('V-antenna termination topology', () => {
       (l) => l.wireTag === LEFT_LEG_TAG || l.wireTag === RIGHT_LEG_TAG,
     );
     expect(legLoads).toHaveLength(0);
-  });
-
-  it('sloping-v terminated: stub and counterpoise wires remain above z=0', () => {
-    setupSlopingV(800);
-    expectNoGroundTouchingWires(buildNecCards(selectSimulationInput(useAntennaStore.getState())));
   });
 
   it('sloping-v terminated: excitation remains on apex bridge (tag 3, seg 1)', () => {
