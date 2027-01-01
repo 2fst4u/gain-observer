@@ -39,7 +39,7 @@ describe('ControlPanel', () => {
     expect(footerLink.style.textDecoration).toBe('none');
   });
 
-  it('renders inside an aside container with app-controls class and shows NEC-2 subtitle', () => {
+  it('renders inside an aside container with app-controls class and shows the engine subtitle', () => {
     // Arrange
     const { container } = render(<ControlPanel />);
 
@@ -47,7 +47,7 @@ describe('ControlPanel', () => {
     const aside = container.querySelector('aside.app-controls');
     expect(aside).toBeTruthy();
 
-    const subtitle = screen.getByText(/NEC-2 · WebAssembly/i);
+    const subtitle = screen.getByText(/momwire · WebAssembly/i);
     expect(subtitle).toBeTruthy();
   });
 

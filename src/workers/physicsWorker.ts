@@ -1,4 +1,4 @@
-// Physics worker — hosts the NEC-2 Wasm solver off the main thread.
+// Physics worker — hosts the momwire Wasm solver off the main thread.
 //
 // Protocol:
 //   → main posts { id, type: 'simulate', input, feedpointInput?, displayRatio?,
@@ -17,7 +17,7 @@
 
 /// <reference lib="webworker" />
 
-import { Nec2Engine } from '../physics/nec2Engine';
+import { MomwireEngine } from '../physics/momwireEngine';
 import type { SimulationInput, SimulationResult, SweepPoint, ImpedanceResult } from '../physics/types';
 
 /** Absolute frequency window the SWR sweep samples across. */
@@ -86,7 +86,7 @@ self.addEventListener('unhandledrejection', (ev: PromiseRejectionEvent) => {
 });
 
 
-const engine = new Nec2Engine({
+const engine = new MomwireEngine({
   // The worker is served from the same origin as the app, so "/" resolves
   // to the same host. This keeps the wasm file path stable.
   baseUrl: '/',

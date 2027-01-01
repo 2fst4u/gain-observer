@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "HF antenna gain visualizer \u2014 3D radiation patterns, SWR, and comparison mode powered by NEC-2 (WebAssembly).",
+  "description": "HF antenna gain visualizer \u2014 3D radiation patterns, SWR, and comparison mode solved in the browser with momwire (WebAssembly).",
   "license": "GPL-3.0-or-later",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:nec2": "bash nec2-build/build.sh"
+    "build:engine": "bash engine-build/build.sh"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

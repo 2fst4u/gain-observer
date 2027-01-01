@@ -54,7 +54,7 @@ describe('sweep functions', () => {
   describe('runScan', () => {
     it('throws if impedance is missing', async () => {
       const mockCb = vi.fn().mockResolvedValue([{ impedance: null, power: null }]);
-      await expect(runScan(mockCb, dummyInput, 14, 15, 1)).rejects.toThrow(/missing impedance/);
+      await expect(runScan(mockCb, dummyInput, 14, 15, 1)).rejects.toThrow(/returned no impedance/);
     });
 
     it('returns valid sweep points for n > 1', async () => {

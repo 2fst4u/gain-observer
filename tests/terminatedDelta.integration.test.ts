@@ -1,10 +1,10 @@
-// Integration test: real NEC-2 engine vs. the terminated delta deck.
+// Integration test: real engine vs. the terminated delta deck.
 // Verifies the antenna actually solves to physical numbers and that the
 // termination meaningfully changes the pattern (travelling-wave vs.
-// standing-wave). Mirrors the structure of nec2Engine.integration.test.ts.
+// standing-wave). Mirrors the structure of momwireEngine.integration.test.ts.
 
 import { describe, expect, it, beforeAll } from 'vitest';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { useAntennaStore, selectSimulationInput } from '../src/store/antennaStore';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -12,10 +12,10 @@ import { resolve } from 'node:path';
 const wasmUrl = pathToFileURL(resolve(process.cwd(), 'public/')).href + '/';
 
 describe('Terminated Delta — end-to-end NEC simulation', () => {
-  let engine: Nec2Engine;
+  let engine: MomwireEngine;
 
   beforeAll(async () => {
-    engine = new Nec2Engine({ baseUrl: wasmUrl });
+    engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
   }, 30_000);
 

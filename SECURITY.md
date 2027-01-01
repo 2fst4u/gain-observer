@@ -23,6 +23,6 @@ not patched.
 
 ## Scope
 
-The web app and its Cloudflare Worker in this repository. The bundled NEC2
-engine (`nec2.wasm`) is in scope for how this app builds and uses it; a flaw in
-NEC2 itself is better reported to its authors as well.
+The web app and its Cloudflare Worker in this repository. The bundled momwire
+engine (`momwire.wasm`) is in scope for how this app builds and uses it; a flaw in
+momwire itself is better reported to its authors as well.

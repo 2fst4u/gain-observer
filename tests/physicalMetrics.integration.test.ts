@@ -1,14 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { averageGainLinear } from '../src/physics/patternIntegral';
 import type { SimulationInput } from '../src/physics/types';
 
 describe('physical metric boundaries (real NEC)', () => {
-  let engine: Nec2Engine;
+  let engine: MomwireEngine;
   beforeAll(async () => {
-    engine = new Nec2Engine({ baseUrl: pathToFileURL(resolve('public/')).href + '/' });
+    engine = new MomwireEngine({ baseUrl: pathToFileURL(resolve('public/')).href + '/' });
     await engine.init();
   });
 
@@ -44,10 +44,12 @@ describe('physical metric boundaries (real NEC)', () => {
 
   // Electrically tiny, remote wires supply NEC's two circuit ports. Their
   // radiation/coupling is negligible compared with the explicit shunt load.
+  // Their own capacitance (about 10 fF, scaling with length) is in parallel with
+  // the port, so they are kept short enough not to show at 450 Ω.
   const lineInput: SimulationInput = {
     wires: [
-      { start: [0, 0, 0], end: [0.01, 0, 0], segments: 1, radius: 0.00001, tag: 1 },
-      { start: [0, 100, 0], end: [0.01, 100, 0], segments: 1, radius: 0.00001, tag: 2 },
+      { start: [0, 0, 0], end: [0.005, 0, 0], segments: 1, radius: 0.00001, tag: 1 },
+      { start: [0, 100, 0], end: [0.005, 100, 0], segments: 1, radius: 0.00001, tag: 2 },
     ],
     frequencyMHz: 10, ground: { type: 'free' }, excitation: { wireTag: 1, segment: 1 },
     patternResolution: { thetaSteps: 37, phiSteps: 72 },

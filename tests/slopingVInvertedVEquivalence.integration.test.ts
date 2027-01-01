@@ -14,7 +14,7 @@
 // V's orientation is the leg axis itself. So sloping V NS is compared here
 // against inverted V EW.
 import { describe, expect, it, beforeAll } from 'vitest';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { useAntennaStore, selectSimulationInput } from '../src/store/antennaStore';
 import { buildSlopingVWires, slopingVBridgeLength, slopingVLegLength } from '../src/store/antennaGeometry';
 import { FEED_BRIDGE_LENGTH_M } from '../src/physics/constants';
@@ -31,10 +31,10 @@ const FREQ = 7.1, HEIGHT = 15, LENGTH = 40;
 const MATCHED_INVERTED_V_ANGLE = 80;
 
 describe('Sloping V at 180° equals the inverted V it is', () => {
-  let engine: Nec2Engine;
+  let engine: MomwireEngine;
 
   beforeAll(async () => {
-    engine = new Nec2Engine({ baseUrl: wasmUrl });
+    engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
   }, 30_000);
 

@@ -1,0 +1,35 @@
+diff --git a/src/momwire/_somm_kernel_core.cpp b/src/momwire/_somm_kernel_core.cpp
+index e557a21..9e71476 100644
+--- a/src/momwire/_somm_kernel_core.cpp
++++ b/src/momwire/_somm_kernel_core.cpp
+@@ -348,18 +348,26 @@ static Six gauss_segment(const SommCtx &c, cd z0, cd z1) {
+ 
+ // Recursive bisection Gauss quadrature, relative tolerance
+ // (= _adaptive_segment; see its docstring for why relative).
++// A piece also stops once its error is negligible beside the whole section's
++// magnitude. H(2)'s ascending series loses up to ~7 digits near |x| = 12, so
++// over wet ground some pieces can never meet rtol = 1e-11 on their own scale
++// and would bisect to full depth, adding work but no accuracy.
++static const double SECTION_FLOOR = 1e-12;
+ static Six adaptive_segment(const SommCtx &c, cd z0, cd z1, double rtol,
+-                            int depth, const Six *whole_in) {
++                            int depth, const Six *whole_in,
++                            double floor = -1.0) {
+     Six whole = whole_in ? *whole_in : gauss_segment(c, z0, z1);
++    if (floor < 0.0) floor = SECTION_FLOOR * absmax(whole);
+     const cd mid = 0.5 * (z0 + z1);
+     Six left = gauss_segment(c, z0, mid);
+     Six right = gauss_segment(c, mid, z1);
+     Six better = left + right;
+     const double err = absmax_diff(better, whole);
+     const double scale = absmax(better);
+-    if (depth <= 0 || err <= rtol * std::max(scale, 1e-300)) return better;
+-    return adaptive_segment(c, z0, mid, rtol, depth - 1, &left) +
+-           adaptive_segment(c, mid, z1, rtol, depth - 1, &right);
++    if (depth <= 0 || err <= std::max(rtol * std::max(scale, 1e-300), floor))
++        return better;
++    return adaptive_segment(c, z0, mid, rtol, depth - 1, &left, floor) +
++           adaptive_segment(c, mid, z1, rtol, depth - 1, &right, floor);
+ }
+ 
+ // Panel tail with geometric ramp from panel0 (<= 0 means "none") — see

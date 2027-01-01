@@ -1,14 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { useAntennaStore, selectSimulationInput } from '../src/store/antennaStore';
 import type { DeltaFeed } from '../src/store/antennaGeometry';
 
 describe('corner-fed delta loop (real NEC)', () => {
-  let engine: Nec2Engine;
+  let engine: MomwireEngine;
   beforeAll(async () => {
-    engine = new Nec2Engine({ baseUrl: pathToFileURL(resolve('public/')).href + '/' });
+    engine = new MomwireEngine({ baseUrl: pathToFileURL(resolve('public/')).href + '/' });
     await engine.init();
   });
 

@@ -12,12 +12,8 @@ dist
 dist-ssr
 *.local
 
-# nec2c build intermediates (kept as a git submodule/vendored source)
-nec2-build/nec2c-src/.deps/
-nec2-build/nec2c-src/*.o
-nec2-build/nec2c-src/nec2c
-nec2-build/test-*.mjs
-/tmp/nec2-*
+# Engine sources and build output fetched by engine-build/build.sh
+engine-build/.cache/
 
 # Editor directories and files
 .vscode/*

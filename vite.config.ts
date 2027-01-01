@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Vite config for gain-visualiser.
 //
 // Notes:
-// - nec2.js is loaded dynamically at runtime from /nec2.js (served from public/).
+// - momwire.js is loaded dynamically at runtime from /momwire.js (served from public/).
 //   It is NOT imported by the bundle so Vite won't try to transform it.
 // - We mark three/examples as transpile-friendly via optimizeDeps for dev.
 //
@@ -36,7 +36,7 @@ export default defineConfig({
       manifest: {
         name: 'HF Gain Visualiser',
         short_name: 'Gain Observer',
-        description: 'HF antenna gain visualiser — 3D radiation patterns powered by NEC-2 WebAssembly.',
+        description: 'HF antenna gain visualiser — 3D radiation patterns, solved in your browser.',
         theme_color: '#0c0f14',
         background_color: '#0c0f14',
         display: 'standalone',

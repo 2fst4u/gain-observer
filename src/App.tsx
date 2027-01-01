@@ -58,7 +58,7 @@ export function App() {
     // SEO: Dynamically update the meta description for better snippet representation in search results
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute('content', `Interactive 3D radiation pattern and SWR chart for a ${typeLabel} antenna at ${frequency.toFixed(3)} MHz, powered by NEC-2 WebAssembly.`);
+      metaDescription.setAttribute('content', `Interactive 3D radiation pattern and SWR chart for a ${typeLabel} antenna at ${frequency.toFixed(3)} MHz, solved in your browser.`);
     }
   }, [antennaType, frequency]);
 
@@ -125,7 +125,7 @@ function LiveAntennaScene({ engineReady, loading, error }: { engineReady: boolea
       </ErrorBoundary>
       {!engineReady && (
         <div className="loading-overlay" role="status" aria-live="polite">
-          <div className="spinner" aria-hidden="true" /> Loading NEC-2 WebAssembly…
+          <div className="spinner" aria-hidden="true" /> Loading antenna solver…
         </div>
       )}
       {engineReady && loading && (

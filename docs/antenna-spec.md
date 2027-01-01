@@ -1,9 +1,9 @@
 # Antenna geometry and physical model
 
 This document describes the implemented model and its accuracy boundaries.
-NEC-2 solves a thin-wire electromagnetic problem; geometry, materials, feed
-networks and post-processing must also be validated. A plausible pattern or low
-SWR is not proof of an accurate model.
+The solver (momwire, given NEC card decks) solves a thin-wire electromagnetic
+problem; geometry, materials, feed networks and post-processing must also be
+validated. A plausible pattern or low SWR is not proof of an accurate model.
 
 ## Coordinates and physical configuration
 
@@ -24,7 +24,7 @@ physical and matching configuration. Rendering shares the solver wire builder.
 |---|---|---|
 | Dipole | Horizontal length L, centre height h; centre or offset feed. Default L≈0.475λ. | None |
 | Inverted V | Descending legs, total length L; source bridge at apex h. Included angle is in the vertical plane and widens if necessary to keep tips above their floor. Default L≈0.485λ. | None |
-| Sloping V | Two long legs; h is feed height, orientation is boresight, included angle is in azimuth. Tips approach 0.5 m when geometry permits. Default total length≈2λ. | Equal series resistors in downleads to two elevated radial screens |
+| Sloping V | Two long legs; h is feed height, orientation is boresight, included angle is in azimuth. Tips approach 0.5 m when geometry permits. Default total length≈2λ. | Equal resistors, one in a vertical ground wire from each tip to the earth; none in free space |
 | Delta loop | Isosceles triangle with perimeter L and apex height h; equilateral when height permits. Fed at the apex (default; horizontal polarisation, perimeter≈λ) or at the bottom of the left leg (lower corner; vertical polarisation, low-angle near-omnidirectional pattern, resonant perimeter≈1.03λ). A corner feed's coax hangs from that corner. | None |
 | Terminated delta | Same triangular layout, with a centre gap in the base. | One series resistor across the base gap; zero setting leaves the gap open |
 | Vertical whip | Vertical wire length L; h is base height. Source on lowest segment. | Four horizontal radials of length 0.2375λ at design frequency |
@@ -32,8 +32,9 @@ physical and matching configuration. Rendering shares the solver wire builder.
 | Folded dipole | Equal-radius parallel conductors of length L, joined at both ends; h is lower-wire height, aperture is vertical separation. Lower centre fed. Default L≈0.475λ, aperture 0.3 m. | Series resistor in the opposite conductor's centre |
 | 3-element wire Yagi | Three parallel horizontal wires at h, perpendicular to the beam heading (orientation). L is the centre-fed driven element; reflector behind it and director in front, each spaced 0.414 L (0.2λ at the default L≈0.483λ). Reflector and director default to 1.05 L and 0.96 L and can be adjusted; they are stored as ratios of L. The whole array scales with L and keeps its size when only the operating frequency changes. A build sheet lists every cut length and spacing. Parasitic elements are unbroken and unconnected. | None |
 
-A loop resistor is a link in the loop, not two shunts to earth. Sloping-V screens
-are explicit elevated wires, not galvanic soil connections. Termination can
+A loop resistor is a link in the loop, not two shunts to earth. Sloping-V
+ground wires end at z = 0, which the solver treats as bonded to the soil, like a
+good earth stake with no resistance of its own. Termination can
 reduce resonance or reflections while dissipating power; it does not guarantee
 50-ohm matching, a particular bandwidth or a unidirectional pattern. Default
 resistances are representative starting points rather than measured optima.
@@ -56,7 +57,8 @@ The near-ground modelling floor for real soil is 0.001 wavelength at the lowest
 sweep frequency, 1 MHz: **0.2998 m**. It is fixed while tuning. Whip/L bases,
 radials and eligible shield/screens use this elevated model; the height control
 explains it. Free/perfect-ground geometry retains its separate conventions. A
-wire close to real ground is not treated as a galvanic earth connection.
+wire close to real ground is not treated as a galvanic earth connection; only
+the sloping-V's ground wires, which reach z = 0, are connected to earth.
 
 ## Mesh and angular accuracy
 
@@ -222,18 +224,9 @@ conductor-loss checks, folded mesh convergence, analytic line/transformer/circui
 benchmarks, and sweep-versus-point consistency for identical hardware. No gain
 normalization is used to conceal failed energy balance.
 
-The choked radiating-shield feed of the terminated-delta family has an unresolved
-numerical power-convergence defect. The engine rejects that combination rather
-than presenting a trusted-looking result, and the terminated delta therefore
-defaults to the choke off. Further work must establish both power
-and impedance convergence, not tune a mesh to make one integral pass.
-
-Thin-wire NEC-2, homogeneous ground, assumed cable routing and nominal hardware
+Thin-wire modelling, homogeneous ground, assumed cable routing and nominal hardware
 remain modelling assumptions. Independent solvers and installation measurements
 are needed before claiming installation-specific accuracy.
 
-The shipped NEC loader/Wasm passed the numerical regressions but their original
-source revision and compiler have not been recovered. Artifact hashes and the
-verified-source requirements for future builds are recorded in
-[`nec2-build/PROVENANCE.md`](../nec2-build/PROVENANCE.md). Labelling the binary
-with a guessed version or an unrelated upstream source would not fix this.
+The solver is built from pinned upstream sources. Versions, build script and
+artifact hashes are in [`engine-build/PROVENANCE.md`](../engine-build/PROVENANCE.md).

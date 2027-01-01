@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-// We mock Nec2Engine and export a mock instance so we can change its behavior per test
+// We mock MomwireEngine and export a mock instance so we can change its behavior per test
 const mockEngineInstance = {
   init: vi.fn(),
   simulate: vi.fn(),
   sweepImpedance: vi.fn()
 };
 
-vi.mock('../src/physics/nec2Engine', () => {
+vi.mock('../src/physics/momwireEngine', () => {
   return {
-    Nec2Engine: class MockNec2Engine {
+    MomwireEngine: class MockMomwireEngine {
       init = mockEngineInstance.init;
       simulate = mockEngineInstance.simulate;
       sweepImpedance = mockEngineInstance.sweepImpedance;
@@ -47,7 +47,7 @@ describe('physicsWorker error path test', () => {
     // Set up the mock rejection before importing the worker
     mockEngineInstance.init.mockRejectedValue(new Error('Mock initialization failure'));
 
-    // Dynamically import to ensure mock globals and mock Nec2Engine are picked up
+    // Dynamically import to ensure mock globals and mock MomwireEngine are picked up
     await import('../src/workers/physicsWorker');
 
     // Wait for the promise chain in physicsWorker.ts to resolve/reject

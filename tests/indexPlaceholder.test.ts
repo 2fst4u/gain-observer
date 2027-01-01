@@ -23,7 +23,7 @@ describe('index.html first-frame placeholder', () => {
     const overlay = root?.querySelector('.loading-overlay[role="status"][aria-live="polite"]');
     expect(overlay?.querySelector('.spinner[aria-hidden="true"]')).not.toBeNull();
     const text = overlay?.textContent?.trim();
-    expect(text).toBe('Loading NEC-2 WebAssembly…');
+    expect(text).toBe('Loading antenna solver…');
     expect(app).toContain(`<div className="spinner" aria-hidden="true" /> ${text}`);
   });
 

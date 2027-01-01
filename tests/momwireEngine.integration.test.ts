@@ -1,13 +1,11 @@
-// Integration test: the real Nec2Engine wrapper against the real Wasm binary,
-// via the Node-side entry. We bypass the default `/nec2.js` URL loader because
-// jsdom doesn't serve files; instead we stub loadNec2Factory behaviour by
-// monkey-patching the module-level dynamic import through a relative file URL.
+// Integration test: the real MomwireEngine wrapper against the real Wasm binary,
+// loaded from a file: URL because jsdom doesn't serve files.
 //
 // This guards the full pipeline:
-//   SimulationInput → necCard → callMain() → parseNecOutput → SimulationResult.
+//   SimulationInput → necCard → solve() → parseNecOutput → SimulationResult.
 
 import { describe, expect, it, beforeAll } from 'vitest';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { halfWaveLength, wavelengthMeters } from '../src/physics/constants';
 import { averageGainLinear } from '../src/physics/patternIntegral';
 import type { SimulationInput } from '../src/physics/types';
@@ -18,11 +16,11 @@ import { resolve } from 'node:path';
 // inside the engine code under Node.
 const wasmUrl = pathToFileURL(resolve(process.cwd(), 'public/')).href + '/';
 
-describe('Nec2Engine (real Wasm)', () => {
-  let engine: Nec2Engine;
+describe('MomwireEngine (real Wasm)', () => {
+  let engine: MomwireEngine;
 
   beforeAll(async () => {
-    engine = new Nec2Engine({ baseUrl: wasmUrl });
+    engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
   }, 30_000);
 
@@ -563,7 +561,7 @@ describe('Nec2Engine (real Wasm)', () => {
     const r = await engine.simulate(input);
     const p = r.pattern;
 
-    // NEC-2 RP card calculates phi from 0 to 360-dPhi if we ask for phiSteps.
+    // The RP card calculates phi from 0 to 360-dPhi if we ask for phiSteps.
     // In our parser, we use modulo phiSteps.
     // Let's check that phi=0 and the last phi are what we expect.
     // For 72 steps of 5deg, phi indices are 0..71 corresponding to 0..355 deg.

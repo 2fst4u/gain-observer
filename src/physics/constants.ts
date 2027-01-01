@@ -226,12 +226,6 @@ export const DEFAULT_GROUND_ID = 'pastoral';
 export const SLOPING_V_MIN_TIP_Z_M = 0.5;
 
 /**
- * Wire tags for the short vertical stub wires that connect each sloping-V
- * tip to near-ground, modelling the physical tip-to-earth terminating
- * resistor (a current path from the wire tip down to a ground rod).
- */
-
-/**
  * Wire tags for the Terminated Delta antenna.
  *
  * The terminated delta is the same isosceles triangle as a delta loop with
@@ -366,53 +360,6 @@ export const FOLDED_DIPOLE_MAX_APERTURE_M = 0.5;
  * loss but with rapidly diminishing returns past ~8 at HF.
  */
 export const VERTICAL_WHIP_RADIAL_COUNT = 4;
-
-/**
- * Floor for the height of the sloping-V termination hub (the bottom of each
- * stub, where the counterpoise radials meet), metres above ground. Must be
- * > 0 — NEC wires cannot touch z = 0 under a Sommerfeld-Norton ground.
- *
- * This is only the floor. The hub actually sits at
- * `slopingVTerminationHubZ()`, which is frequency-scaled: the S-N ground is
- * documented as accurate for wires down to 0.001 λ above the surface, and
- * 0.01 m is below that everywhere under 30 MHz. The floor still applies at
- * the top of the HF range, where 0.001 λ is smaller than 1 cm.
- */
-export const SLOPING_V_STUB_BOTTOM_Z_M = 0.01;
-
-/**
- * Height of the sloping-V termination hub above ground, in wavelengths.
- * The Sommerfeld-Norton ground model is accurate for wires at or above
- * 0.001 λ; sitting exactly on that limit keeps the counterpoise as close to
- * the earth as the solver can faithfully represent.
- */
-export const SLOPING_V_COUNTERPOISE_HEIGHT_WL = 0.001;
-
-/**
- * Radial count and length (in wavelengths at the design frequency) for the
- * sloping-V termination counterpoise.
- *
- * This is an explicit elevated radial screen, not a galvanic soil bond.
- * Its dimensions are fixed at the design frequency and retained while tuning.
- * At harmonics it can resonate like any real wire structure; a smooth SWR
- * curve or a small current-envelope range is not proof of a good termination.
- */
-export const SLOPING_V_COUNTERPOISE_RADIALS = 8;
-export const SLOPING_V_COUNTERPOISE_LENGTH_WL = 0.10;
-
-/**
- * Hub height for the sloping-V termination at a given frequency: 0.001 λ,
- * never below `SLOPING_V_STUB_BOTTOM_Z_M`, and never so high that it reaches
- * the leg tip it hangs from (`tipZ` guards the low-mast case, where the tips
- * themselves can sit close to the ground).
- */
-export function slopingVTerminationHubZ(frequencyMHz: number, tipZ: number): number {
-  const nominal = Math.max(
-    SLOPING_V_STUB_BOTTOM_Z_M,
-    wavelengthMeters(frequencyMHz) * SLOPING_V_COUNTERPOISE_HEIGHT_WL,
-  );
-  return Math.min(nominal, tipZ * 0.5);
-}
 
 export const GROUND_PRESET_MAP = new Map<string, GroundPreset>(
   GROUND_PRESETS.map((p) => [p.id, p]),

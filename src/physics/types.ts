@@ -98,7 +98,7 @@ export interface TransmissionLine {
 }
 
 /**
- * NEC-2 impedance loading (LD) card on a wire segment.
+ * NEC impedance loading (LD) card on a wire segment.
  *
  * type=0 → series RLC (R Ω, L H, C F).
  * type=4 → impedance Z = R + jX placed in series with the segment.
@@ -126,7 +126,7 @@ export interface SegmentLoad {
 }
 
 /**
- * NEC-2 two-port network (NT) card.
+ * NEC two-port network (NT) card.
  *
  * This models a non-radiating two-port network between two segments.
  * We use it primarily for lumped resistors between wire segments
@@ -333,7 +333,7 @@ export interface SimulationResult {
   readonly computeTimeMs: number;
   /**
    * Termination-effectiveness diagnostics (current ripple, power budget,
-   * front/back ratio).  Always present in results from Nec2Engine —
+   * front/back ratio).  Always present in results from MomwireEngine —
    * parseNecCurrents never returns null and computeTerminationDiagnostics
    * always returns a result.
    */
@@ -352,8 +352,6 @@ export interface SweepPoint {
 export interface Engine {
   /** Lazy-load and warm up the solver. */
   init(): Promise<void>;
-  /** Has init() resolved successfully? */
-  readonly ready: boolean;
   /** Run a single-frequency simulation. */
   simulate(input: SimulationInput): Promise<SimulationResult>;
   /** Short human-readable engine identifier for UI / diagnostics. */

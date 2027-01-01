@@ -1,11 +1,12 @@
-// Parser for the nec2c text output file.
+// Parser for the solver's NEC-4.2 printout.
 //
 // We only extract what the UI needs:
 //   - antenna input impedance (R + jX) from the ANTENNA INPUT PARAMETERS block
 //   - radiation pattern table from the RADIATION PATTERNS block
 //
-// NEC-2 formats these with fixed-width columns but the whitespace is
-// consistent, so regex-based scanning is robust.
+// The columns are fixed-width. Where a column is exactly as wide as its number,
+// a minus sign takes the place of the separating space ("6.79E+01-4.04E+01"), so
+// those separators are optional below.
 
 import type { GainPattern, ImpedanceResult, SegmentCurrent, PowerBudget } from './types';
 
@@ -31,7 +32,7 @@ const NO_HORIZ_SENTINEL = -999.99;
  * Columns:
  *   TAG SEG  V_REAL V_IMAG   I_REAL I_IMAG   Z_REAL Z_IMAG   Y_REAL Y_IMAG   POWER
  */
-const impedanceRowRe = /^\s+\d+\s+\d+\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)/gm;
+const impedanceRowRe = /^\s+\d+\s+\d+\s+(-?\d\.\d+E[+-]\d+)\s*(-?\d\.\d+E[+-]\d+)\s*(-?\d\.\d+E[+-]\d+)\s*(-?\d\.\d+E[+-]\d+)\s*(-?\d\.\d+E[+-]\d+)\s*(-?\d\.\d+E[+-]\d+)\s*(-?\d\.\d+E[+-]\d+)\s*(-?\d\.\d+E[+-]\d+)\s*(-?\d\.\d+E[+-]\d+)/m;
 
 
 // Intentionally written with a separate `blockEnd` cursor. A variant that seeds
@@ -57,7 +58,6 @@ export function parseNecImpedance(text: string): { impedance: ImpedanceResult | 
   const blockEnd = findBlockEndIndex(text, blockStart, 12);
 
   const blockText = text.substring(blockStart, blockEnd);
-  impedanceRowRe.lastIndex = 0;
   const m = impedanceRowRe.exec(blockText);
 
   if (m) {
@@ -74,7 +74,6 @@ export function parseNecImpedance(text: string): { impedance: ImpedanceResult | 
 /**
  * Extracts all ANTENNA INPUT PARAMETERS blocks for frequency sweeps.
  */
-const impedanceRowReSweep = /^\s+\d+\s+\d+\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)\s+(-?\d\.\d+E[+-]\d+)/gm;
 
 export function parseNecImpedanceSweep(text: string): { impedance: ImpedanceResult | null; power: number | null }[] {
   const results: { impedance: ImpedanceResult | null; power: number | null }[] = [];
@@ -89,8 +88,7 @@ export function parseNecImpedanceSweep(text: string): { impedance: ImpedanceResu
     if (blockEnd === blockStart) break;
 
     const blockText = text.substring(blockStart, blockEnd);
-    impedanceRowReSweep.lastIndex = 0;
-    const m = impedanceRowReSweep.exec(blockText);
+    const m = impedanceRowRe.exec(blockText);
 
     if (m) {
       // ⚡ Bolt: Use unary + instead of parseFloat for faster parsing
@@ -207,14 +205,14 @@ export function parseNecCurrents(text: string): SegmentCurrent[] {
 /**
  * Parses the POWER BUDGET block.
  *
- * Format:
- *   INPUT POWER   =  5.2785E-03 Watts
- *   RADIATED POWER=  5.2785E-03 Watts
- *   STRUCTURE LOSS=  0.0000E+00 Watts
- *   NETWORK LOSS  =  0.0000E+00 Watts
- *   EFFICIENCY    =  100.00 Percent
+ * Format (NETWORK LOSS appears only when the deck has networks):
+ *   INPUT POWER   = 5.4058E-03 WATTS
+ *   RADIATED POWER= 5.3427E-03 WATTS
+ *   WIRE LOSS     = 6.3138E-05 WATTS
+ *   NETWORK LOSS  = 0.0000E+00 WATTS
+ *   EFFICIENCY    =  98.83 PERCENT
  *
- * STRUCTURE LOSS includes bulk wire conductivity and all LD segment loads,
+ * WIRE LOSS includes bulk wire conductivity and all LD segment loads,
  * including both termination resistors and common-mode chokes. NETWORK LOSS
  * covers NT two-port networks, including the lossy differential feedline.
  * Termination-only power must therefore be computed from identified loaded
@@ -229,7 +227,7 @@ export function parseNecPowerBudget(text: string): PowerBudget | null {
 
   const inputM = /INPUT POWER\s*=\s*(-?\d+\.\d+E[+-]\d+)/.exec(block);
   const radiatedM = /RADIATED POWER\s*=\s*(-?\d+\.\d+E[+-]\d+)/.exec(block);
-  const structM = /STRUCTURE LOSS\s*=\s*(-?\d+\.\d+E[+-]\d+)/.exec(block);
+  const wireM = /WIRE LOSS\s*=\s*(-?\d+\.\d+E[+-]\d+)/.exec(block);
   const netM = /NETWORK LOSS\s*=\s*(-?\d+\.\d+E[+-]\d+)/.exec(block);
   const effM = /EFFICIENCY\s*=\s*(-?\d+\.\d+)/.exec(block);
 
@@ -239,10 +237,15 @@ export function parseNecPowerBudget(text: string): PowerBudget | null {
     // ⚡ Bolt: Unary + instead of parseFloat to avoid function call overhead
     inputW: +(inputM[1]!),
     radiatedW: +(radiatedM[1]!),
-    structureLossW: structM ? +(structM[1]!) : 0,
+    structureLossW: wireM ? +(wireM[1]!) : 0,
     networkLossW: netM ? +(netM[1]!) : 0,
     efficiencyPct: effM ? +(effM[1]!) : 0,
   };
+}
+
+/** The reason the solver rejected a deck (a bad card, impossible geometry), or null. */
+export function parseNecError(text: string): string | null {
+  return /\*{5} NEC ERROR - (.+)/.exec(text)?.[1]?.trim() ?? null;
 }
 
 export function parseNecOutput(
@@ -263,7 +266,7 @@ export function parseNecOutput(
   if (/RUN TIME/i.test(text) && !pattern) {
     notices.push('Radiation pattern block not found in NEC output.');
   }
-  // Look for NEC-2 warning banners.
+  // Look for warning banners.
   const warnMatch = text.match(/\*\*\*\*\*[^*\r\n]*WARNING[^*\r\n]*\*\*\*\*\*/g);
   if (warnMatch) {
     for (let i = 0; i < warnMatch.length; i++) {

@@ -2,11 +2,11 @@
 
 **[www.gain.observer](https://www.gain.observer/)**
 
-A 3D visualiser for HF antenna radiation patterns, powered by
-NEC-2 compiled to WebAssembly.
+A 3D visualiser for HF antenna radiation patterns, solved by
+the momwire method-of-moments engine compiled to WebAssembly.
 
 Pick an antenna, set its frequency, height and ground, and see the radiation
-pattern NEC-2 predicts for it: in 3D, as elevation and azimuth cuts, and as SWR
+pattern the solver predicts for it: in 3D, as elevation and azimuth cuts, and as SWR
 across the band. Comparison mode puts two configurations side by side. The
 engine runs entirely in your browser, so nothing is uploaded and there is
 nothing to install.
@@ -52,8 +52,8 @@ welcome to read, fork or run it, but it is built and maintained to be used at
 the link above rather than self-hosted, and the documentation is written with
 that reader in mind.
 
-It is GPL v3 because it statically links `nec2c` (by N. Kyriazis), which is
-itself GPL v3. See LICENSE for the full text. The ionosphere model is a port of
+The antenna solver is momwire (by Steven Burns, MIT). See LICENSE for the GPL
+text. The ionosphere model is a port of
 PyIRI (MIT) using the IRI coefficient maps; see THIRD_PARTY_NOTICES.md.
 
 ## Privacy

@@ -164,7 +164,7 @@ export function buildInvertedVWires(params: InvertedVWiresParams): Wire[] {
 
   // Grade the segment length up from the feed bridge, exactly as the sloping
   // V does. A uniform leg puts a ~λ/20 segment hard against the 0.1 m bridge
-  // segment carrying the source, and NEC-2's thin-wire kernel needs adjacent
+  // segment carrying the source, and the thin-wire kernel needs adjacent
   // segments within about 2:1 of each other. At the ~20:1 this produced, the
   // solved current at the source is wrong enough to mis-normalise the whole
   // pattern: the deck failed NEC's average-gain test by +0.97 dB, i.e. it
@@ -440,7 +440,7 @@ interface GradedStraightWireParams {
  *
  * Same rule as the sloping V's legs, generalised: the segment touching the
  * 1-segment feed bridge must be about the bridge's own length, growing
- * geometrically out to `maxSegLen`. NEC-2's thin-wire kernel assumes adjacent
+ * geometrically out to `maxSegLen`. the thin-wire kernel assumes adjacent
  * segments are comparable in length — the usual guidance is to stay inside
  * about 2:1 — and a uniform leg butted against the 0.1 m bridge breaks that
  * badly (20:1 at λ/20 on 40 m).
@@ -1184,7 +1184,7 @@ export interface InvertedLWiresParams {
 }
 
 /**
- * Ensures segment length is at least ~4x the wire radius for NEC-2 stability.
+ * Ensures segment length is at least ~4x the wire radius for solver stability.
  */
 const safeSegs = (len: number, requested: number, wireRadius: number): number => {
   const maxSafe = Math.max(1, Math.floor(len / (4 * wireRadius)));

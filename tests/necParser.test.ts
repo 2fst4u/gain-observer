@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseNecImpedance, parseNecImpedanceSweep, parseNecOutput, parseNecCurrents, parseNecPowerBudget } from '../src/physics/necParser';
+import { parseNecImpedance, parseNecImpedanceSweep, parseNecOutput, parseNecCurrents, parseNecPowerBudget, parseNecError } from '../src/physics/necParser';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -283,7 +283,7 @@ const POWER_BUDGET_BLOCK = `
                                ---------- POWER BUDGET ---------
                                INPUT POWER   =  5.2785E-03 Watts
                                RADIATED POWER=  5.2785E-03 Watts
-                               STRUCTURE LOSS=  0.0000E+00 Watts
+                               WIRE LOSS     =  0.0000E+00 Watts
                                NETWORK LOSS  =  0.0000E+00 Watts
                                EFFICIENCY    =  100.00 Percent
 `;
@@ -292,7 +292,7 @@ const POWER_BUDGET_WITH_LOSS = `
                                ---------- POWER BUDGET ---------
                                INPUT POWER   =  1.0000E-02 Watts
                                RADIATED POWER=  6.0000E-03 Watts
-                               STRUCTURE LOSS=  5.0000E-04 Watts
+                               WIRE LOSS     =  5.0000E-04 Watts
                                NETWORK LOSS  =  3.5000E-03 Watts
                                EFFICIENCY    =  60.00 Percent
 `;
@@ -330,5 +330,16 @@ describe('parseNecPowerBudget', () => {
     expect(budget!.networkLossW).toBeCloseTo(0, 10);
     expect(budget!.efficiencyPct).toBeCloseTo(100, 1);
     expect(budget!.inputW).toBeGreaterThan(0);
+  });
+});
+
+describe('parseNecError', () => {
+  it('returns the reason from a rejected deck', () => {
+    expect(parseNecError("\n ***** NEC ERROR - unrecognised NEC card 'XX'\n")).toBe("unrecognised NEC card 'XX'");
+  });
+
+  it('returns null for a normal printout', () => {
+    const output = fs.readFileSync(path.join(__dirname, 'fixtures/nec/dipole-7.1-free.nout'), 'utf8');
+    expect(parseNecError(output)).toBeNull();
   });
 });

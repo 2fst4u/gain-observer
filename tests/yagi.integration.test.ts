@@ -1,15 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { phiToBearingDeg } from '../src/physics/angles';
 import { displayedFeedMetrics } from '../src/physics/impedance';
 import { useAntennaStore, selectSimulationInput, isFeedlineActive } from '../src/store/antennaStore';
 
 describe('3-element wire Yagi (real NEC)', () => {
-  let engine: Nec2Engine;
+  let engine: MomwireEngine;
   beforeAll(async () => {
-    engine = new Nec2Engine({ baseUrl: pathToFileURL(resolve('public/')).href + '/' });
+    engine = new MomwireEngine({ baseUrl: pathToFileURL(resolve('public/')).href + '/' });
     await engine.init();
   });
 

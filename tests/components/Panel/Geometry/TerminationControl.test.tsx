@@ -84,7 +84,7 @@ describe('TerminationControl', () => {
     const recommendedButton = screen.getByRole('button', { name: /Set terminating resistor to recommended \(300 Ω\)/i });
     expect(recommendedButton.getAttribute('aria-disabled')).toBe('true');
 
-    expect(screen.getByText(/300 Ω resistors at each tip \(to ground\)/i)).toBeTruthy();
+    expect(screen.getByText(/300 Ω resistor at each tip, in a ground wire/i)).toBeTruthy();
 
     // Clicking Recommended when already 300 does not trigger callback
     fireEvent.click(recommendedButton);
@@ -93,6 +93,12 @@ describe('TerminationControl', () => {
     const offButton = screen.getByRole('button', { name: /Turn off termination resistor/i });
     fireEvent.click(offButton);
     expect(setTerminatingResistor).toHaveBeenCalledWith(0);
+  });
+
+  it('says the sloping-v is unterminated in free space, where there is no earth', () => {
+    mockAntennaStore(buildMockState({ antennaType: 'sloping-v', terminatingResistor: 300, groundId: 'free' }));
+    render(<TerminationControl />);
+    expect(screen.getByText(/Free space has no earth/i)).toBeTruthy();
   });
 
   it('renders termination controls for folded-dipole in unterminated state', () => {
