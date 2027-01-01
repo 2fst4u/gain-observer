@@ -160,9 +160,15 @@ describe('PropagationControl - ionosphere, solar flux and realized gain', () => 
       json: async () => (url.includes('predicted') ? predicted : observed),
     }));
     vi.stubGlobal('fetch', fetchMock);
+    // The panel asks SWPC for the chosen month in the current year, so pin the
+    // clock to the year of the fixtures above. Only Date is faked, so promises
+    // and findBy* polling still run normally.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-05-15T00:00:00Z'));
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
