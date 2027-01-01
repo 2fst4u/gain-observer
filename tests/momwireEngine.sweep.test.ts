@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { selectSimulationInput, useAntennaStore, type AntennaState } from '../src/store/antennaStore';
 import { halfWaveLength } from '../src/physics/constants';
 import { swr as computeSwr } from '../src/physics/impedance';
@@ -10,7 +10,7 @@ const wasmUrl = pathToFileURL(resolve(process.cwd(), 'public/')).href + '/';
 
 describe('sweepImpedance with default store input', () => {
   it('produces an impedance result for every sweep point', async () => {
-    const engine = new Nec2Engine({ baseUrl: wasmUrl });
+    const engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
     const input = selectSimulationInput(useAntennaStore.getState());
     const sweep = await engine.sweepImpedance(input, { points: 5, spanFraction: 0.1 });
@@ -33,7 +33,7 @@ describe('sweepImpedance with default store input', () => {
   }, 60_000);
 
   it('best SWR is near resonance', async () => {
-    const engine = new Nec2Engine({ baseUrl: wasmUrl });
+    const engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
     const input = selectSimulationInput(useAntennaStore.getState());
     // Span ±20% to ensure we see the dip
@@ -58,7 +58,7 @@ describe('sweepImpedance with default store input', () => {
 
 describe('sweepImpedance with an explicit window (interactive zoom/pan)', () => {
   it('samples exactly across the requested window and clamps to HF limits', async () => {
-    const engine = new Nec2Engine({ baseUrl: wasmUrl });
+    const engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
     const input = selectSimulationInput(useAntennaStore.getState());
 
@@ -73,7 +73,7 @@ describe('sweepImpedance with an explicit window (interactive zoom/pan)', () => 
   }, 60_000);
 
   it('resamples a narrower window at finer resolution (zoom in)', async () => {
-    const engine = new Nec2Engine({ baseUrl: wasmUrl });
+    const engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
     const input = selectSimulationInput(useAntennaStore.getState());
 
@@ -111,7 +111,7 @@ describe('adaptive sweep framing (no spanFraction)', () => {
   }
 
   it('frames the sweep around detected bands with the operating frequency in view', async () => {
-    const engine = new Nec2Engine({ baseUrl: wasmUrl });
+    const engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
     const input = selectSimulationInput(useAntennaStore.getState());
 
@@ -138,7 +138,7 @@ describe('adaptive sweep framing (no spanFraction)', () => {
   }, 60_000);
 
   it('widens the window for a broadband T2FD so its span exceeds a dipole', async () => {
-    const engine = new Nec2Engine({ baseUrl: wasmUrl });
+    const engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
 
     const dipole = await engine.sweepImpedance(
@@ -180,7 +180,7 @@ describe('adaptive sweep framing (no spanFraction)', () => {
     // operating band fell between samples — so Min SWR / the marker reported
     // the harmonic instead of the resonant operating frequency. The
     // resolve-aware merge must keep the window focused on the operating band.
-    const engine = new Nec2Engine({ baseUrl: wasmUrl });
+    const engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
 
     const opFreq = 5.358;

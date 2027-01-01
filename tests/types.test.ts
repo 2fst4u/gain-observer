@@ -169,7 +169,6 @@ describe('physics/types', () => {
 
     const engine: Engine = {
       init: async () => {},
-      ready: true,
       simulate: async () => simulationResult,
       name: 'TestEngine',
     };

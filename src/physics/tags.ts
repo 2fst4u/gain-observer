@@ -49,12 +49,11 @@ export const FOLDED_DIPOLE_TERM_BRIDGE_TAG = 19;
  * resistor connects to — they are not hardware the builder erects, and the
  * 3D scene deliberately does not draw them (see §8.3 of `antenna-spec.md`).
  *
- * NEC-2 cannot bond a wire to a Sommerfeld-Norton ground: wires must stay
- * above z = 0, and a wire that simply ends near the ground is an *open
+ * The model keeps every wire above z = 0 over real ground, and a wire that simply ends near the ground is an *open
  * circuit*, not an earth connection. Terminating into one leaves the
  * resistor in series with a sub-picofarad end capacitance, so almost no
  * current flows through it and the termination does nothing. A small
- * elevated radial screen under each tip is the standard NEC-2 stand-in: it
+ * elevated radial screen under each tip stands in for the stake: it
  * gives the termination current the return path the earth stake provides in
  * the real antenna.
  */

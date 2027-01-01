@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { buildFoldedAntennaWires } from '../src/store/antennaGeometry';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { averageGainLinear } from '../src/physics/patternIntegral';
 import { halfWaveLength } from '../src/physics/constants';
 import { FEED_BRIDGE_TAG } from '../src/physics/tags';
@@ -25,9 +25,9 @@ function foldedInput(frequency: number, aperture: number, segments = 21): Simula
 }
 
 describe('folded-dipole mesh accuracy (real NEC)', () => {
-  let engine: Nec2Engine;
+  let engine: MomwireEngine;
   beforeAll(async () => {
-    engine = new Nec2Engine({ baseUrl: pathToFileURL(resolve('public')).href + '/' });
+    engine = new MomwireEngine({ baseUrl: pathToFileURL(resolve('public')).href + '/' });
     await engine.init();
   });
 

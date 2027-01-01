@@ -1,12 +1,12 @@
 // Integration test: a folded dipole built through selectSimulationInput and
-// solved by the real NEC-2 Wasm engine. Guards two physics claims:
+// solved by the real Wasm engine. Guards two physics claims:
 //   1. An unterminated folded dipole presents ~4× a plain dipole (~300 Ω) and
 //      radiates like a dipole (~2 dBi in free space).
 //   2. Adding a terminating resistor (TFD) dissipates power — gain drops and
 //      the feedpoint impedance changes.
 
 import { describe, expect, it, beforeAll } from 'vitest';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { useAntennaStore, selectSimulationInput, type AntennaState } from '../src/store/antennaStore';
 import { halfWaveLength } from '../src/physics/constants';
 import { pathToFileURL } from 'node:url';
@@ -36,10 +36,10 @@ function foldedState(overrides: Partial<AntennaState>): AntennaState {
 }
 
 describe('Folded dipole (real Wasm)', () => {
-  let engine: Nec2Engine;
+  let engine: MomwireEngine;
 
   beforeAll(async () => {
-    engine = new Nec2Engine({ baseUrl: wasmUrl });
+    engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
   }, 30_000);
 

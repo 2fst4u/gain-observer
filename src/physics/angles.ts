@@ -3,7 +3,7 @@
 // Two different azimuth conventions are in play and they are NOT the same
 // number, so every boundary between them has to convert explicitly:
 //
-//   NEC azimuth φ — the angle the NEC-2 RP card sweeps. Measured in the
+//   NEC azimuth φ — the angle the NEC RP card sweeps. Measured in the
 //     horizontal plane from the +X axis toward the +Y axis (mathematical /
 //     counter-clockwise seen from above). This is what `GainPattern` is
 //     indexed by and what `SimulationResult.takeoffAzimuthDeg` reports.

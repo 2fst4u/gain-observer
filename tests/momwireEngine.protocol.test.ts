@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Nec2Engine, validateUrlOrigin } from '../src/physics/nec2Engine';
+import { MomwireEngine, validateUrlOrigin } from '../src/physics/momwireEngine';
 
 describe('validateUrlOrigin protocol checks', () => {
   it('throws untrusted protocol error for data: URIs', () => {
@@ -18,19 +18,19 @@ describe('validateUrlOrigin protocol checks', () => {
   });
 
   it('throws untrusted protocol error for ftp: URIs', () => {
-    const url = new URL('ftp://localhost/nec2.js');
+    const url = new URL('ftp://localhost/momwire.js');
     expect(() => validateUrlOrigin(url)).toThrow('Untrusted protocol: ftp:');
   });
 });
 
-describe('Nec2Engine untrusted protocol', () => {
+describe('MomwireEngine untrusted protocol', () => {
   it('throws untrusted protocol error on init', async () => {
-    const engine = new Nec2Engine({ baseUrl: 'ftp://localhost/' });
+    const engine = new MomwireEngine({ baseUrl: 'ftp://localhost/' });
     await expect(engine.init()).rejects.toThrow('Untrusted protocol: ftp:');
   });
 
   it('throws untrusted protocol error on simulate', async () => {
-    const engine = new Nec2Engine({ baseUrl: 'ftp://localhost/' });
+    const engine = new MomwireEngine({ baseUrl: 'ftp://localhost/' });
     const dummyInput = {
       wires: [{ start: [0, 0, 1] as [number, number, number], end: [0, 0, 2] as [number, number, number], radius: 0.001, segments: 11, tag: 1 }],
       frequencyMHz: 14,

@@ -1,7 +1,7 @@
 import { swr } from './impedance';
 import { findSwrBands } from './bandwidth';
 import type { ImpedanceResult, SimulationInput, SweepPoint } from './types';
-import type { SweepOptions } from './nec2Engine';
+import type { SweepOptions } from './momwireEngine';
 import { SWEEP_F_MIN_MHZ, SWEEP_F_MAX_MHZ } from './constants';
 
 export type SolveImpedanceSweepCallback = (
@@ -33,7 +33,7 @@ export async function runScan(
     const frequencyMHz = i === n - 1 ? end : start + step * i;
     const parsed = parsedResults[i];
     if (!parsed?.impedance) {
-      throw new Error(`NEC-2 sweep missing impedance result for frequency ${frequencyMHz} MHz`);
+      throw new Error(`The antenna solver returned no impedance at ${frequencyMHz} MHz`);
     }
     sweep.push({
       frequencyMHz,

@@ -1,9 +1,9 @@
 # Antenna geometry and physical model
 
 This document describes the implemented model and its accuracy boundaries.
-NEC-2 solves a thin-wire electromagnetic problem; geometry, materials, feed
-networks and post-processing must also be validated. A plausible pattern or low
-SWR is not proof of an accurate model.
+The solver (momwire, given NEC card decks) solves a thin-wire electromagnetic
+problem; geometry, materials, feed networks and post-processing must also be
+validated. A plausible pattern or low SWR is not proof of an accurate model.
 
 ## Coordinates and physical configuration
 
@@ -222,18 +222,9 @@ conductor-loss checks, folded mesh convergence, analytic line/transformer/circui
 benchmarks, and sweep-versus-point consistency for identical hardware. No gain
 normalization is used to conceal failed energy balance.
 
-The choked radiating-shield feed of the terminated-delta family has an unresolved
-numerical power-convergence defect. The engine rejects that combination rather
-than presenting a trusted-looking result, and the terminated delta therefore
-defaults to the choke off. Further work must establish both power
-and impedance convergence, not tune a mesh to make one integral pass.
-
-Thin-wire NEC-2, homogeneous ground, assumed cable routing and nominal hardware
+Thin-wire modelling, homogeneous ground, assumed cable routing and nominal hardware
 remain modelling assumptions. Independent solvers and installation measurements
 are needed before claiming installation-specific accuracy.
 
-The shipped NEC loader/Wasm passed the numerical regressions but their original
-source revision and compiler have not been recovered. Artifact hashes and the
-verified-source requirements for future builds are recorded in
-[`nec2-build/PROVENANCE.md`](../nec2-build/PROVENANCE.md). Labelling the binary
-with a guessed version or an unrelated upstream source would not fix this.
+The solver is built from pinned upstream sources. Versions, build script and
+artifact hashes are in [`engine-build/PROVENANCE.md`](../engine-build/PROVENANCE.md).

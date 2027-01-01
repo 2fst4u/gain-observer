@@ -1,11 +1,10 @@
-// NEC-2 "card deck" generator.
+// NEC-4.2 "card deck" generator.
 //
-// The NEC-2 input is a fixed-format text file composed of "cards", each a
-// two-letter mnemonic followed by up to several numeric fields. The nec2c
-// parser is permissive about whitespace separators, so we emit comma-separated
-// fields for readability.
+// The solver's input is a fixed-format text file composed of "cards", each a
+// two-letter mnemonic followed by up to several numeric fields, separated by
+// spaces.
 //
-// Card reference (abridged, see NEC-2 User Manual Part III for the full spec):
+// Card reference (abridged, see the NEC User Manuals for the full spec):
 //   CM / CE  — comment block, terminated by CE
 //   GW       — wire: tag, nseg, x1, y1, z1, x2, y2, z2, radius
 //   GE flag  — end geometry; flag=0 free-space, flag=1 ground+structure, -1 ground no structure
@@ -202,7 +201,7 @@ export function buildNecCards(input: SimulationInput, opts: BuildNecCardsOptions
   if (sweepPoints > 1 && !Number.isFinite(sweepStep)) throw new Error(`Non-finite numeric value in NEC card: ${sweepStep}`);
   lines.push('FR 0 ' + sweepPoints + ' 0 0 ' + freqStart.toFixed(6) + ' ' + stepStr);
 
-  // Ground card (before EX per NEC-2 convention for static model).
+  // Ground card (before EX, by convention).
   if (input.ground.type === 'perfect') {
     // GN 1 is perfect ground
     lines.push('GN 1');
@@ -241,7 +240,7 @@ export function buildNecCards(input: SimulationInput, opts: BuildNecCardsOptions
   lines.push('EX 0 ' + ex.wireTag + ' ' + ex.segment + ' 0 ' + vr.toFixed(4) + ' ' + vi.toFixed(4));
 
   // Radiation pattern card.
-  // NEC-2 RP 0 computes far-field in normal mode.
+  // RP 0 computes far-field in normal mode.
   // Angles are theta (elevation from +z axis, 0..180) and phi (azimuth, 0..360).
   // nda=1000 requests total gain (major axis) in dB.
   if (includePattern) {
@@ -254,7 +253,7 @@ export function buildNecCards(input: SimulationInput, opts: BuildNecCardsOptions
       'RP 0 ' + thetaSteps + ' ' + phiSteps + ' 1000 0 0 ' + dTheta.toFixed(4) + ' ' + dPhi.toFixed(4)
     );
   } else {
-    // Without an RP/XQ card NEC-2 never runs the matrix solve, so the
+    // Without an RP/XQ card the solver never runs the matrix solve, so the
     // ANTENNA INPUT PARAMETERS block is absent from the output and we
     // can't extract impedance. XQ is the lightweight "execute" card that
     // triggers the solve and prints input parameters/currents without

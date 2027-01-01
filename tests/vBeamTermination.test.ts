@@ -100,9 +100,9 @@ describe('V-antenna termination topology', () => {
     expect(rightStub.end[1]).toBeCloseTo(rightStub.start[1], 6);
   });
 
-  // ─── Termination counterpoise (NEC-2 earth-connection stand-in) ───────────
+  // ─── Termination counterpoise (earth-connection stand-in) ───────────
   //
-  // NEC-2 cannot bond a wire to a Sommerfeld-Norton ground, so a stub that
+  // The model keeps every wire above real ground, so a stub that
   // just ends near the earth is an open circuit and the terminating resistor
   // conducts almost nothing. A small radial screen at the hub gives the
   // termination current the return path the real earth stake provides. See

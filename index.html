@@ -8,14 +8,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c0f14" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="description" content="HF antenna gain visualiser — 3D radiation patterns powered by NEC-2 WebAssembly." />
+    <meta name="description" content="HF antenna gain visualiser — 3D radiation patterns, solved in your browser." />
 
     <!-- SEO: Define canonical URL to prevent duplicate content indexing -->
     <link rel="canonical" href="https://www.gain.observer/" />
 
     <!-- Open Graph Metadata -->
     <meta property="og:title" content="HF Gain Visualiser" />
-    <meta property="og:description" content="HF antenna gain visualiser — 3D radiation patterns powered by NEC-2 WebAssembly." />
+    <meta property="og:description" content="HF antenna gain visualiser — 3D radiation patterns, solved in your browser." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.gain.observer/" />
     <meta property="og:image" content="https://www.gain.observer/favicon.svg" />
@@ -25,7 +25,7 @@
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="HF Gain Visualiser" />
-    <meta name="twitter:description" content="HF antenna gain visualiser — 3D radiation patterns powered by NEC-2 WebAssembly." />
+    <meta name="twitter:description" content="HF antenna gain visualiser — 3D radiation patterns, solved in your browser." />
     <meta name="twitter:image" content="https://www.gain.observer/favicon.svg" />
     <meta name="twitter:image:alt" content="HF Gain Visualiser 3D Radiation Pattern Logo" />
 
@@ -39,7 +39,7 @@
         "name": "HF Gain Visualiser",
         "url": "https://www.gain.observer/",
         "image": "https://www.gain.observer/favicon.svg",
-        "description": "HF antenna gain visualiser — 3D radiation patterns powered by NEC-2 WebAssembly.",
+        "description": "HF antenna gain visualiser — 3D radiation patterns, solved in your browser.",
         "applicationCategory": "DeveloperApplication",
         "browserRequirements": "Requires WebAssembly support",
         "softwareHelp": "https://github.com/2fst4u/gain-observer",
@@ -56,7 +56,7 @@
          so the loading message paints with the HTML instead of waiting for
          every script chunk. React replaces it on mount. Keep the classes and
          text in step with App.tsx (tests/indexPlaceholder.test.ts checks). -->
-    <div id="root"><main class="app-shell"><section class="app-viewport"><section class="scene-pane"><header class="scene-pane-header"><h2 class="scene-pane-title">Radiation Pattern</h2><div class="scene-pane-subtitle">Live view</div></header><div class="loading-overlay" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div> Loading NEC-2 WebAssembly…</div></section></section><aside class="app-controls"></aside></main></div>
+    <div id="root"><main class="app-shell"><section class="app-viewport"><section class="scene-pane"><header class="scene-pane-header"><h2 class="scene-pane-title">Radiation Pattern</h2><div class="scene-pane-subtitle">Live view</div></header><div class="loading-overlay" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div> Loading antenna solver…</div></section></section><aside class="app-controls"></aside></main></div>
     <script type="module" src="/src/main.tsx"></script>
     <!-- Cloudflare Web Analytics: cookie-free visit counts and real-visitor page
          speed. Added here because Cloudflare's automatic injection uses an inline

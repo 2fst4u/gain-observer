@@ -59,8 +59,7 @@ export * from './antennaSimulation';
  * Consolidated per-type transformer/balun defaults. Every antenna that supports a
  * balun (i.e. every type except the base-fed monopole-style verticals, whose
  * feedpoint is unbalanced) gets the transformer enabled by default so the
- * "Match n:1" auto-matching button is always available, except the
- * terminated-delta (see its entry). The ratio is just a
+ * "Match n:1" auto-matching button is always available. The ratio is just a
  * sensible starting point — a 1:1 current ("choke") balun where no impedance
  * transformation is needed, or the established step-down ratio for the
  * high-impedance folded-dipole and terminated-delta designs.
@@ -74,10 +73,7 @@ const TRANSFORMER_DEFAULTS: Record<AntennaType, TransformerDefaults> = {
   'inverted-v': { enabled: true, ratio: 1 },
   'sloping-v': { enabled: true, ratio: 1 },
   'delta-loop': { enabled: true, ratio: 1 },
-  // Off by default: the choked terminated-delta feed has not passed NEC's
-  // power-convergence checks and is rejected, so enabling the choke here would
-  // make the antenna's own defaults fail. The ratio is kept for when it is on.
-  'terminated-delta': { enabled: false, ratio: 9 },
+  'terminated-delta': { enabled: true, ratio: 9 },
   'folded-dipole': { enabled: true, ratio: 9 },
   'vertical-whip': { enabled: false, ratio: 1 },
   'inverted-l': { enabled: false, ratio: 1 },

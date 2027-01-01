@@ -20,10 +20,16 @@ is committed, `.npmrc` sets `legacy-peer-deps=true`, and CI installs with
 of truth for how to build, check and test this project. Read them directly.
 CI runs `npm ci`, `npm run lint`, `npm run typecheck` and `npm run test` on
 every push and pull request to `main`; running those four reproduces the
-pipeline. `npm run build:nec2` runs `nec2-build/build.sh` to rebuild the NEC-2
-Wasm binary. It needs Emscripten (`emcc`) on the `PATH`, and it refuses to build
-until `nec2-build/nec2c-src/` and a verified `nec2-build/source-manifest.json`
-exist. Neither is in the repository; see `nec2-build/PROVENANCE.md`.
+pipeline.
+
+`npm run build:engine` rebuilds the antenna solver (`public/momwire.js` and
+`public/momwire.wasm`) with `engine-build/build.sh`, from the momwire and
+OpenBLAS commits pinned in `engine-build/versions.env`. It needs the Emscripten
+version pinned there on the `PATH`, plus CMake, and takes several minutes. It is only
+needed when changing the engine: the built files are committed, and
+`tests/engineArtifacts.test.ts` checks them against the hashes the build records
+in `engine-build/PROVENANCE.md`. Never edit the built files by hand. Put
+WebAssembly-specific code in `engine-build/`, not in patches to upstream.
 
 `.github/workflows/lighthouse.yml` runs Lighthouse on every pull request to
 `main` against `npm run build`'s `dist/` (mobile, three runs, median). Scores
@@ -56,27 +62,21 @@ Worker Previews requires it.
 
 ## Licensing (GPL v3): required
 
-This project statically links the `nec2c` engine, which is licensed under the
-**GNU General Public License, version 3**. The combined work (the React
-application and the compiled WebAssembly engine, `public/nec2.js` and
-`public/nec2.wasm`) must therefore be distributed under GPL v3.
-
-The `nec2c` C source is not currently in the repository: `nec2-build/build.sh`
-expects it at `nec2-build/nec2c-src/`, and `nec2-build/PROVENANCE.md` records
-what is known about the committed binary. When you change the project or add or
-modify that source, you **must** follow these rules:
+This project is distributed under the **GNU General Public License, version 3**.
+The antenna solver compiled into `public/momwire.wasm` is momwire (MIT), with
+OpenBLAS, LAPACK and xsf (BSD-style). Those licences are compatible with GPL v3.
+When you change the project, you **must** follow these rules:
 
 1. **Keep all attributions.** Do not delete, remove or obscure any copyright
-   notice, licence header or author-attribution file in the `nec2c` source.
-2. **Mark modifications.** GPL v3 requires any modified file under
-   `nec2-build/nec2c-src/` to carry a prominent notice that it was modified,
-   with a date.
-3. **No licence changes.** Do not change the repository's licence from GPL v3,
+   notice or licence text, including `THIRD_PARTY_NOTICES.md` and
+   `engine-build/LICENSES.txt`. Update them when a bundled library changes.
+2. **No licence changes.** Do not change the repository's licence from GPL v3,
    re-license the software, or add terms that conflict with GPL v3.
-4. **Keep the source available.** The repository must continue to support free
-   distribution of the source for both the frontend and the engine.
+3. **Keep the source available.** The repository must continue to support free
+   distribution of the source for both the frontend and the engine, including
+   the pinned versions and scripts that build the engine.
 
-Breaking these rules violates GPL v3.
+Breaking these rules violates the licences the project is distributed under.
 
 ## Dependency vulnerability scanning
 

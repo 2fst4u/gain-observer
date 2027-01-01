@@ -26,8 +26,8 @@
 // against the correct 7.87 dBi and radiated 127 % of its input power. Every
 // structural test passed throughout. Only asking the solver whether the
 // energy balances finds it.
-import { describe, expect, it, beforeAll } from 'vitest';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { describe, expect, it, beforeAll, beforeEach } from 'vitest';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { useAntennaStore, selectSimulationInput } from '../src/store/antennaStore';
 import { averageGainLinear } from '../src/physics/patternIntegral';
 import type { AntennaType } from '../src/physics/types';
@@ -42,12 +42,15 @@ const COVERED: AntennaType[] = [
 ];
 
 describe('NEC average-gain test over perfect ground', () => {
-  let engine: Nec2Engine;
+  let engine: MomwireEngine;
 
   beforeAll(async () => {
-    engine = new Nec2Engine({ baseUrl: wasmUrl });
+    engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
   }, 30_000);
+
+  // A frequency left by one test would otherwise size the next test's antenna.
+  beforeEach(() => useAntennaStore.setState(useAntennaStore.getInitialState(), true));
 
   async function measure(type: AntennaType, feedline: boolean, losslessLine = false) {
     const store = useAntennaStore.getState();
@@ -58,9 +61,6 @@ describe('NEC average-gain test over perfect ground', () => {
     store.setTerminatingResistor(0);
     store.setFeedline(feedline ? 'rg58' : 'none');
     store.setFeedlineLength(feedline ? 10 : 0);
-    // The choked terminated-delta feedline is rejected pending a converged
-    // junction model. Its unchoked feedline remains available and is tested.
-    if (type === 'terminated-delta' && feedline) store.setTransformerEnabled(false);
     const input = selectSimulationInput(useAntennaStore.getState());
     const r = await engine.simulate({
       ...input,
@@ -92,18 +92,38 @@ describe('NEC average-gain test over perfect ground', () => {
     });
   }
 
-  it('rejects the known nonconverged choked terminated-delta feedline in both solve paths', async () => {
+  // The previous solver could not balance this feed's power, so the app refused
+  // to model it. Hold the new one to both convergence tests: power and mesh.
+  it.each([3.6, 7, 14.1, 28])('converges on the choked terminated-delta feedline at %d MHz', async (frequency) => {
     const store = useAntennaStore.getState();
     store.setAntennaType('terminated-delta');
-    store.setFrequency(7);
+    store.setGround('perfect');
     store.setHeight(20);
     store.setFeedline('rg58');
     store.setFeedlineLength(10);
     store.setTransformerEnabled(true);
+    store.setFrequency(frequency);
     const input = selectSimulationInput(useAntennaStore.getState());
-    await expect(engine.simulate(input)).rejects.toThrow('power-convergence');
-    await expect(engine.feedpointImpedance(input)).rejects.toThrow('power-convergence');
-  });
+    const coarse = await engine.simulate(input);
+    expect(Math.abs(10 * Math.log10(averageGainLinear(coarse.pattern) / coarse.efficiency!))).toBeLessThan(0.05);
+
+    // Split every segment in three; the middle third keeps the same centre.
+    const middle = (segment: number) => 3 * segment - 1;
+    const fine = await engine.simulate({
+      ...input,
+      wires: input.wires.map(wire => ({ ...wire, segments: wire.segments * 3 })),
+      excitation: { ...input.excitation, segment: middle(input.excitation.segment) },
+      loads: input.loads?.map(load => ({
+        ...load, segmentStart: middle(load.segmentStart), segmentEnd: middle(load.segmentEnd),
+      })),
+      transmissionLines: input.transmissionLines?.map(line => ({
+        ...line, fromSegment: middle(line.fromSegment), toSegment: middle(line.toSegment),
+      })),
+    });
+    expect(Math.abs(fine.impedance.R - coarse.impedance.R)).toBeLessThan(0.02 * coarse.impedance.R);
+    expect(Math.abs(fine.impedance.X - coarse.impedance.X)).toBeLessThan(2);
+    expect(Math.abs(fine.maxGainDbi - coarse.maxGainDbi)).toBeLessThan(0.1);
+  }, 60_000);
 
   it('a split dipole with an ideal differential line agrees with the unsplit geometry', async () => {
     // The split (feedline) and unsplit decks are the same antenna, so they

@@ -2,7 +2,7 @@
 // valid NEC results (no -999.99 gain sentinel, no negative R).
 import { describe, it, beforeAll } from 'vitest';
 import { expect } from 'vitest';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { selectSimulationInput } from '../src/store/antennaStore';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -34,10 +34,10 @@ function makeState(mhz: number, height: number, feedlineId: string): Partial<Ant
 }
 
 describe('Delta Loop feedline fix regression', () => {
-  let engine: Nec2Engine;
+  let engine: MomwireEngine;
 
   beforeAll(async () => {
-    engine = new Nec2Engine({ baseUrl: wasmUrl });
+    engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
   }, 30_000);
 

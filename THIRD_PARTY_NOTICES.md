@@ -3,10 +3,14 @@
 Gain Observer as a whole is licensed under the GNU GPL v3 (see `LICENSE`).
 It includes or derives from the following works, whose notices are kept here.
 
-## nec2c
+## momwire and its libraries
 
-The NEC-2 engine (`public/nec2.js`, `public/nec2.wasm`) is built from nec2c by
-N. Kyriazis, GPL v3. See `nec2-build/PROVENANCE.md`.
+The antenna solver (`public/momwire.js`, `public/momwire.wasm`) is built from
+[momwire](https://github.com/stevenmburns/momwire) by Steven Burns (MIT),
+which includes xsf from SciPy (BSD-3-Clause and bundled notices), and from
+OpenBLAS (BSD-3-Clause) with LAPACK (modified BSD). The full licence texts are
+in `engine-build/LICENSES.txt`; exact versions are in
+`engine-build/PROVENANCE.md`.
 
 ## PyIRI
 

@@ -1,11 +1,11 @@
-// Integration test: real NEC-2 engine vs. the sloping-V termination.
+// Integration test: real engine vs. the sloping-V termination.
 //
 // These assertions exist because the termination was, for a time, purely
 // decorative. The stub ran from each leg tip down to 1 cm above ground and
 // carried the LD-4 resistor, which *looks* like a tip-to-earth termination
 // and passes every structural check — the stub wires are there, the LD cards
 // are there, on the right tags, with the right resistance. It absorbed 0.9 %
-// of the input power. NEC-2 cannot bond a wire to a Sommerfeld-Norton
+// of the input power. The model keeps every wire above real
 // ground, so the stub end was an open circuit and the resistor sat in series
 // with its own end capacitance.
 //
@@ -13,7 +13,7 @@
 // asking whether the resistor does any work can, which is what these tests
 // do: the deck is not the physics.
 import { describe, expect, it, beforeAll } from 'vitest';
-import { Nec2Engine } from '../src/physics/nec2Engine';
+import { MomwireEngine } from '../src/physics/momwireEngine';
 import { useAntennaStore, selectSimulationInput } from '../src/store/antennaStore';
 import type { SimulationInput, SimulationResult } from '../src/physics/types';
 import { LEFT_LEG_TAG, RIGHT_LEG_TAG } from '../src/physics/tags';
@@ -23,10 +23,10 @@ import { resolve } from 'node:path';
 const wasmUrl = pathToFileURL(resolve(process.cwd(), 'public/')).href + '/';
 
 describe('Sloping V — termination actually terminates', () => {
-  let engine: Nec2Engine;
+  let engine: MomwireEngine;
 
   beforeAll(async () => {
-    engine = new Nec2Engine({ baseUrl: wasmUrl });
+    engine = new MomwireEngine({ baseUrl: wasmUrl });
     await engine.init();
   }, 30_000);
 

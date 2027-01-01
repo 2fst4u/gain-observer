@@ -99,7 +99,7 @@ describe('App', () => {
     it('shows loading overlay when engine is not ready', () => {
       useAntennaStore.setState({ engineReady: false });
       render(<App />);
-      expect(screen.getByText('Loading NEC-2 WebAssembly…')).toBeTruthy();
+      expect(screen.getByText('Loading antenna solver…')).toBeTruthy();
     });
 
     it('shows solving overlay when engine is ready and loading', () => {

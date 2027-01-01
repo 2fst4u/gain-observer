@@ -33,7 +33,7 @@ export const ControlPanel = memo(function ControlPanel() {
         <div>
           {/* SEO: Add a proper <h1> tag as the document's heading hierarchy root */}
           <h1 style={{ margin: 0, fontSize: 'inherit', fontWeight: 700, letterSpacing: '0.04em' }}>HF GAIN VISUALISER</h1>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>NEC-2 · WebAssembly</div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>momwire · WebAssembly</div>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           <UnitToggle />
