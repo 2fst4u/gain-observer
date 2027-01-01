@@ -13,6 +13,10 @@ are:
 | `public/nec2.js` | `99c1000929a0f1b6abb431a8d204bbce915236824109205c11edf1a4c644d228` |
 | `public/nec2.wasm` | `30f9445b7678931ae3fba2b3c71ecbc60d4131038e3450fb57152bf0d850ba4d` |
 
+`tests/nec2Artifacts.test.ts` checks both files against this table on every test
+run, so neither can change by accident. A deliberate replacement updates this
+table in the same pull request.
+
 These hashes identify the existing artifacts; they say nothing about the source
 they came from or the physics it implements. No replacement binary was built
 during the accuracy repair, because Emscripten was not available and no exact
