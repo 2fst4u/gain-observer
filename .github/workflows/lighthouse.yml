@@ -1,0 +1,67 @@
+name: Lighthouse
+
+# Builds the site and runs Lighthouse (mobile, 3 runs, median) against the
+# production build. Scores and Core Web Vitals go to the job summary and the
+# full HTML reports are uploaded as an artifact. Thresholds are in
+# lighthouserc.json: accessibility and SEO fail the check, performance and
+# best practices only warn, because shared runners have no GPU and their
+# timings are noisy.
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Run Lighthouse
+        run: npx --yes @lhci/cli@0.18.0 collect
+
+      - name: Save reports
+        if: ${{ !cancelled() }}
+        run: npx --yes @lhci/cli@0.18.0 upload
+
+      - name: Write summary
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/lighthouse-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports/
+          retention-days: 14
+
+      - name: Check thresholds
+        run: npx --yes @lhci/cli@0.18.0 assert

@@ -33,3 +33,6 @@ coverage/
 
 # Claude Code agent worktrees (ephemeral, local-only)
 .claude/worktrees/
+
+# Lighthouse CI output
+.lighthouseci/

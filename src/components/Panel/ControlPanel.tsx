@@ -11,6 +11,7 @@ import { PolarPlots } from '../Charts/PolarPlots';
 import { ThemeToggle } from '../UI/ThemeToggle';
 import { UnitToggle } from './UnitToggle';
 import { ComparisonControl } from './ComparisonControl';
+import { RenderWhenVisible } from '../UI/RenderWhenVisible';
 import { memo } from 'react';
 
 // Takes no props and every section subscribes to the store itself, so App
@@ -47,9 +48,18 @@ export const ControlPanel = memo(function ControlPanel() {
       <GroundControl />
       <FeedlineControl />
       <StatsReadout />
-      <SWRChart />
-      <PolarPlots />
-      <PropagationControl />
+      {/* Below the fold on phones and desktops: drawn when scrolled near, not on
+          load (see RenderWhenVisible). Heights are what each section measures
+          at phone width, so nothing after them jumps when they appear. */}
+      <RenderWhenVisible placeholderHeight={278}>
+        <SWRChart />
+      </RenderWhenVisible>
+      <RenderWhenVisible placeholderHeight={407}>
+        <PolarPlots />
+      </RenderWhenVisible>
+      <RenderWhenVisible placeholderHeight={1380}>
+        <PropagationControl />
+      </RenderWhenVisible>
       <DisplayControl />
 
       {/* SEO: Use <footer> for secondary links and metadata at the end of a section */}

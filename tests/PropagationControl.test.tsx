@@ -147,6 +147,22 @@ describe('PropagationControl - time override visibility', () => {
 });
 
 describe('PropagationControl - ionosphere, solar flux and realized gain', () => {
+  // ===========================================================================
+  // !!! THE CLOCK IS FROZEN AT 2026-05-15 FOR EVERY TEST IN THIS BLOCK !!!
+  //
+  // WHY: the panel looks up solar flux for the chosen month IN THE CURRENT
+  // YEAR (new Date().getUTCFullYear()). The SWPC fixtures below are dated
+  // 2026. With a real clock these tests pass only during 2026: from
+  // 1 January 2027 the panel asks for 2027-06, finds no fixture, and the
+  // "uses NOAA SWPC flux for the chosen month" test fails on every branch.
+  // That happened, and is why the clock is pinned in beforeEach.
+  //
+  // IF YOU CHANGE THE FIXTURE DATES, change the setSystemTime() date to the
+  // same year. Do NOT remove the fake clock: the tests would break again at
+  // the next new year. Only Date is faked, so promises, timers and findBy*
+  // polling still run normally.
+  // ===========================================================================
+
   // SWPC files as the panel receives them; never reach the network in tests.
   const observed = [{ 'time-tag': '2026-05', 'f10.7': 150, 'smoothed_f10.7': -1 }];
   const predicted = [{ 'time-tag': '2026-06', 'predicted_f10.7': 131 }];
@@ -160,9 +176,13 @@ describe('PropagationControl - ionosphere, solar flux and realized gain', () => 
       json: async () => (url.includes('predicted') ? predicted : observed),
     }));
     vi.stubGlobal('fetch', fetchMock);
+    // Frozen clock: see the banner at the top of this describe block.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-05-15T00:00:00Z'));
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
