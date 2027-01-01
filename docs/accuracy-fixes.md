@@ -83,9 +83,15 @@ but declines two stakes as far apart as these tips. Where it did solve them,
 peak gain was within 0.1 dB of the bonded wire.
 
 momwire is slower. In the built app, a height change typically shows its result
-in 0.4 to 0.7 s, against 0.3 to 0.45 s with NEC-2; the folded dipole takes 4.3 s
-against 1.6 s. The first solve over real ground is slower again for antennas with
-long or low wires: about 1.4 s for the inverted-V, 2.7 s for the vertical whip
-and 8 s for the sloping-V, against about 0.4 s. The worst cases are over sea
-water at 7.1 MHz, where every new frequency takes 18 s for the sloping-V and 28 s
-for the vertical whip. These are single runs on a 4-core machine.
+in 0.3 to 0.7 s, against 0.3 to 0.45 s with NEC-2; the folded dipole takes 4.3 s
+against 1.6 s. A new antenna or band over real ground first needs ground tables
+for every frequency in the SWR sweep: about 1 to 2.4 s over average soil, against
+about 0.4 s. Sea water is the worst case, at 7 to 8 s for the vertical whip and
+sloping-V; later height changes there take about 1 s or less. These are single
+runs on a 4-core machine.
+
+Sea water was far slower at first: 18 to 28 s for each frequency. Near |x| = 12
+the solver's Hankel functions carry fewer digits than its ground integrals ask
+for, so those integrals subdivided to their depth limit without getting any
+closer. `engine-build/patches/sommerfeld-section-floor.patch` stops them once the
+error left is negligible, which changes the integrals by about one part in 10¹².

@@ -61,8 +61,8 @@ export * from './antennaSimulation';
  * feedpoint is unbalanced) gets the transformer enabled by default so the
  * "Match n:1" auto-matching button is always available. The ratio is just a
  * sensible starting point — a 1:1 current ("choke") balun where no impedance
- * transformation is needed, or the established step-down ratio for the
- * high-impedance folded-dipole and terminated-delta designs.
+ * transformation is needed, or a step-down ratio for the high-impedance
+ * folded-dipole, terminated-delta and sloping-V designs.
  */
 interface TransformerDefaults {
   readonly enabled: boolean;
@@ -71,7 +71,7 @@ interface TransformerDefaults {
 const TRANSFORMER_DEFAULTS: Record<AntennaType, TransformerDefaults> = {
   'dipole': { enabled: true, ratio: 1 },
   'inverted-v': { enabled: true, ratio: 1 },
-  'sloping-v': { enabled: true, ratio: 1 },
+  'sloping-v': { enabled: true, ratio: 4 },
   'delta-loop': { enabled: true, ratio: 1 },
   'terminated-delta': { enabled: true, ratio: 9 },
   'folded-dipole': { enabled: true, ratio: 9 },

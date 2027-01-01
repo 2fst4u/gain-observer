@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build the antenna solver: public/momwire.js and public/momwire.wasm.
 #
-# Fetches the commits pinned in versions.env into .cache/, builds OpenBLAS and
-# momwire with Emscripten, then records the result in PROVENANCE.md.
+# Fetches the commits pinned in versions.env into .cache/, applies patches/ to
+# momwire, builds both with Emscripten, then records the result in PROVENANCE.md.
 # Needs git, cmake, make, python3, a C compiler and the pinned `emcc` on PATH.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -32,6 +32,9 @@ fetch() {
 }
 
 fetch "$MOMWIRE_REPO" "$MOMWIRE_COMMIT" "$CACHE/momwire"
+for patch in "$PWD"/patches/*.patch; do
+  git -C "$CACHE/momwire" apply "$patch"
+done
 fetch "$OPENBLAS_REPO" "$OPENBLAS_COMMIT" "$CACHE/openblas"
 
 # Single-threaded, double precision only, with LAPACK translated to C because

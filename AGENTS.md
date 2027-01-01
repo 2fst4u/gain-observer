@@ -29,7 +29,9 @@ version pinned there on the `PATH`, plus CMake, and takes several minutes. It is
 needed when changing the engine: the built files are committed, and
 `tests/engineArtifacts.test.ts` checks them against the hashes the build records
 in `engine-build/PROVENANCE.md`. Never edit the built files by hand. Put
-WebAssembly-specific code in `engine-build/`, not in patches to upstream.
+WebAssembly-specific code in `engine-build/`, not in patches to upstream. A
+general solver fix that upstream lacks goes in `engine-build/patches/`, listed
+in `PROVENANCE.md` with its reason.
 
 `.github/workflows/lighthouse.yml` runs Lighthouse on every pull request to
 `main` against `npm run build`'s `dist/` (mobile, three runs, median). Scores

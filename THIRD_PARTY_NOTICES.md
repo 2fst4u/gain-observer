@@ -7,8 +7,9 @@ It includes or derives from the following works, whose notices are kept here.
 
 The antenna solver (`public/momwire.js`, `public/momwire.wasm`) is built from
 [momwire](https://github.com/stevenmburns/momwire) by Steven Burns (MIT),
-which includes xsf from SciPy (BSD-3-Clause and bundled notices), and from
-OpenBLAS (BSD-3-Clause) with LAPACK (modified BSD). The full licence texts are
+modified by the patches in `engine-build/patches/`. It includes xsf from SciPy
+(BSD-3-Clause and bundled notices), OpenBLAS (BSD-3-Clause) and LAPACK (modified
+BSD). The full licence texts are
 in `engine-build/LICENSES.txt`; exact versions are in
 `engine-build/PROVENANCE.md`.
 
